@@ -22,24 +22,25 @@
           <Menu mnemonicParsing="false" text="Help">
             <items>
               <MenuItem fx:id="idReadMe" mnemonicParsing="false" onAction="#onReadMe" text="ReadMe" />
-                  <MenuItem fx:id="idInputKey" mnemonicParsing="false" onAction="#onInputKey" text="InputKey" />
+              <MenuItem fx:id="idInputKey" mnemonicParsing="false" onAction="#onInputKey" text="InputKey" />
+              <MenuItem fx:id="idDarkMode" mnemonicParsing="false" onAction="#onDarkMode" text="DarkMode" />
             </items>
           </Menu>
         </menus>
       </MenuBar>
    </top>
    <center>
-      <TreeTableView fx:id="idWinPE32TreeTableView" focusTraversable="false" onMouseClicked="#onMouseClickedWinPE32TreeTableView" prefHeight="379.0" prefWidth="1027.0" styleClass="winpe32-tree-table" BorderPane.alignment="CENTER">
+      <TreeTableView fx:id="idWinPE32TreeTableView" editable="true" focusTraversable="false" onMouseClicked="#onMouseClickedWinPE32TreeTableView" prefHeight="379.0" prefWidth="1027.0" styleClass="winpe32-tree-table" BorderPane.alignment="CENTER">
         <columns>
-          <TreeTableColumn fx:id="idWinPE32TreeTableColumnName" editable="false" maxWidth="1000.0" minWidth="200.0" prefWidth="300.0" sortable="false" styleClass="winpe32-tree-table-name" text="Name" />
-            <TreeTableColumn fx:id="idWinPE32TreeTableColumnCheck" editable="false" maxWidth="100.0" minWidth="15.0" prefWidth="20.0" sortable="false" styleClass="winpe32-tree-table-check" text="*" />
-          <TreeTableColumn fx:id="idWinPE32TreeTableColumnRaw" editable="false" maxWidth="1.7976931348623157E308" minWidth="50.0" prefWidth="83.0" sortable="false" styleClass="winpe32-tree-table-raw" text="Raw" />
-            <TreeTableColumn fx:id="idWinPE32TreeTableColumnRVA" editable="false" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-rva" text="RVA" />
-            <TreeTableColumn fx:id="idWinPE32TreeTableColumnOffset" editable="false" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-offset" text="Offset" />
-            <TreeTableColumn fx:id="idWinPE32TreeTableColumnSize" editable="false" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-size" text="Size" />
-            <TreeTableColumn fx:id="idWinPE32TreeTableColumnValue" editable="false" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-value" text="Value" />
-            <TreeTableColumn fx:id="idWinPE32TreeTableColumnAnalysis" editable="false" maxWidth="1.7976931348623157E308" minWidth="100.0" prefWidth="300.0" sortable="false" styleClass="winpe32-tree-table-analysis" text="Analysis" />
-            <TreeTableColumn fx:id="idWinPE32TreeTableColumnNotes" editable="false" maxWidth="1.7976931348623157E308" minWidth="100.0" prefWidth="180.0" sortable="false" styleClass="winpe32-tree-table-notes" text="Notes" />
+          <TreeTableColumn fx:id="idWinPE32TreeTableColumnName" maxWidth="1000.0" minWidth="200.0" prefWidth="300.0" sortable="false" styleClass="winpe32-tree-table-name" text="Name" />
+            <TreeTableColumn fx:id="idWinPE32TreeTableColumnCheck" maxWidth="100.0" minWidth="15.0" prefWidth="20.0" sortable="false" styleClass="winpe32-tree-table-check" text="*" />
+          <TreeTableColumn fx:id="idWinPE32TreeTableColumnRaw" maxWidth="1.7976931348623157E308" minWidth="50.0" prefWidth="83.0" sortable="false" styleClass="winpe32-tree-table-raw" text="Raw" />
+            <TreeTableColumn fx:id="idWinPE32TreeTableColumnRVA" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-rva" text="RVA" />
+            <TreeTableColumn fx:id="idWinPE32TreeTableColumnOffset" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-offset" text="Offset" />
+            <TreeTableColumn fx:id="idWinPE32TreeTableColumnSize" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-size" text="Size" />
+            <TreeTableColumn fx:id="idWinPE32TreeTableColumnValue" maxWidth="1.7976931348623157E308" minWidth="50.0" sortable="false" styleClass="winpe32-tree-table-value" text="Value" />
+            <TreeTableColumn fx:id="idWinPE32TreeTableColumnAnalysis" maxWidth="1.7976931348623157E308" minWidth="100.0" prefWidth="300.0" sortable="false" styleClass="winpe32-tree-table-analysis" text="Analysis" />
+            <TreeTableColumn fx:id="idWinPE32TreeTableColumnNotes" maxWidth="1.7976931348623157E308" minWidth="100.0" prefWidth="180.0" sortable="false" styleClass="winpe32-tree-table-notes" text="Notes" />
         </columns>
       </TreeTableView>
    </center>
@@ -86,7 +87,7 @@
             </TableView>
             <VBox prefHeight="200.0" prefWidth="100.0">
                <children>
-                  <ToolBar prefHeight="40.0" prefWidth="200.0">
+                  <ToolBar prefHeight="40.0" prefWidth="200.0" styleClass="winpe32-toolbar" >
                     <items>
                       <Button fx:id="idRerun" mnemonicParsing="false" onAction="#onRerun" text="Rerun" />
                     </items>
