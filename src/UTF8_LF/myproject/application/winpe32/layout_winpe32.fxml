@@ -90,6 +90,7 @@
                   <ToolBar prefHeight="40.0" prefWidth="200.0" styleClass="winpe32-toolbar" >
                     <items>
                       <Button fx:id="idRerun" mnemonicParsing="false" onAction="#onRerun" text="Rerun" />
+                      <Button fx:id="idDump" mnemonicParsing="false" onAction="#onDump" text="Dump" />
                     </items>
                   </ToolBar>
                   <TextArea fx:id="idConsole" editable="false" prefHeight="265.0" prefWidth="261.0" promptText="Console" styleClass="console" />
