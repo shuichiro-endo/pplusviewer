@@ -29,7 +29,8 @@ You can build this source code using OpenJDK 26 and OpenJFX 26.
 ```
 cd src\UTF8_LF
 
-javac -Xlint:deprecation --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls,javafx.fxml myproject\application\winpe32\Main.java myproject\application\winpe32\ApplicationController.java myproject\application\winpe32\BinTableRecord.java myproject\application\winpe32\Section.java myproject\application\winpe32\WinPE32TreeTableRecord.java
+javac -Xlint:deprecation --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls,javafx.fxml myproject\application\winpe32\Main.java myproject\application\winpe32\ApplicationController.java  myproject\application\winpe32\BinTableRecord.java myproject\application\winpe32\DumpController.java myproject\application\winpe32\DumpTableRecord.java myproject\application\winpe32\Section.java myproject\application\winpe32\WinPE32TreeTableRecord.java
+
 
 # run
 java --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls,javafx.fxml myproject.application.winpe32.Main
@@ -64,6 +65,7 @@ java --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls
     - File Export
     - Binary Edit
     - ReRun
+    - Dump
 
 
 ## Develop
