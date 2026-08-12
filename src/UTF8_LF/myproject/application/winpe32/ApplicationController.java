@@ -285,6 +285,19 @@ public class ApplicationController implements Initializable {
 	private String e_res2Notes				= "";
 	private String e_lfanewNotes			= "";
 
+	//DOS_STUB notes
+	private String DOS_STUBNotes			= "";
+
+	//RICH_HEADER notes
+	private String RICH_HEADERNotes						= "";
+	private String RICH_HEADERDanS_IDNotes				= "";
+	private String RICH_HEADERChecksum_PaddingNotes		= "";
+	private String RICH_HEADERComp_IDNotes				= "";
+	private String RICH_HEADERValueNotes				= "";
+	private String RICH_HEADERCountNotes				= "";
+	private String RICH_HEADERRich_IDNotes				= "";
+	private String RICH_HEADERChecksumNotes				= "";
+
 	//IMAGE_NT_HEADER notes
 	private String IMAGE_NT_HEADERNotes			= "";
 	private String SignatureNotes				= "";
@@ -702,6 +715,8 @@ public class ApplicationController implements Initializable {
 
 	//構造体サイズ
 	private int IMAGE_DOS_HEADER_SIZE				= 0;
+	private int DOS_STUB_SIZE					= 0;
+	private int RICH_HEADER_SIZE					= 0;
 	private int IMAGE_FILE_HEADER_SIZE				= 0;
 	private int IMAGE_OPTIONAL_HEADER_SIZE			= 0;
 	private int IMAGE_NT_HEADER_SIZE				= 0;
@@ -737,6 +752,8 @@ public class ApplicationController implements Initializable {
 
 	//先頭アドレス
 	private String IMAGE_DOS_HEADER_START_ADDR						= "00000000";
+	private String DOS_STUB_START_ADDR						= "00000040";
+	private String RICH_HEADER_START_ADDR							= "00000080";
 	private String IMAGE_NT_HEADER_START_ADDR						= "";
 	private String IMAGE_FILE_HEADER_START_ADDR						= "";
 	private String IMAGE_OPTIONAL_HEADER_START_ADDR					= "";
@@ -774,7 +791,23 @@ public class ApplicationController implements Initializable {
 	private TreeItem<WinPE32TreeTableRecord> IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_ITEM	= null;
 	private TreeItem<WinPE32TreeTableRecord> IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR_ITEM	= null;
 
-	//RVA、SIZE
+	//Raw、RVA、SIZE
+	private String IMAGE_DIRECTORY_ENTRY_EXPORT_RAW			= "";
+	private String IMAGE_DIRECTORY_ENTRY_IMPORT_RAW			= "";
+	private String IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW		= "";
+	private String IMAGE_DIRECTORY_ENTRY_EXCEPTION_RAW		= "";
+	private String IMAGE_DIRECTORY_ENTRY_SECURITY_RAW		= "";
+	private String IMAGE_DIRECTORY_ENTRY_BASERELOC_RAW		= "";
+	private String IMAGE_DIRECTORY_ENTRY_DEBUG_RAW			= "";
+	private String IMAGE_DIRECTORY_ENTRY_ARCHITECTURE_RAW	= "";
+	private String IMAGE_DIRECTORY_ENTRY_GLOBALPTR_RAW		= "";
+	private String IMAGE_DIRECTORY_ENTRY_TLS_RAW			= "";
+	private String IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG_RAW	= "";
+	private String IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT_RAW	= "";
+	private String IMAGE_DIRECTORY_ENTRY_IAT_RAW			= "";
+	private String IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_RAW	= "";
+	private String IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR_RAW	= "";
+
 	private String IMAGE_DIRECTORY_ENTRY_EXPORT_RVA			= "";
 	private String IMAGE_DIRECTORY_ENTRY_IMPORT_RVA			= "";
 	private String IMAGE_DIRECTORY_ENTRY_RESOURCE_RVA		= "";
@@ -2876,6 +2909,7 @@ public class ApplicationController implements Initializable {
 		 */
 		//構造体サイズ
 		IMAGE_DOS_HEADER_SIZE					= WORD*30+DWORD;
+		DOS_STUB_SIZE						= 0x40;
 		IMAGE_FILE_HEADER_SIZE					= WORD*4+DWORD*3;
 		IMAGE_DATA_DIRECTORY_SIZE				= DWORD*2;
 		IMAGE_OPTIONAL_HEADER_SIZE				= BYTE*2+WORD*9+DWORD*19+IMAGE_DATA_DIRECTORY_SIZE*16; 	//PE32の場合
@@ -2905,6 +2939,8 @@ public class ApplicationController implements Initializable {
 
 		//先頭アドレス
 		IMAGE_DOS_HEADER_START_ADDR						= "00000000";
+		DOS_STUB_START_ADDR						= "00000040";
+		RICH_HEADER_START_ADDR							= "00000080";
 		IMAGE_NT_HEADER_START_ADDR						= "";
 		IMAGE_FILE_HEADER_START_ADDR					= "";
 		IMAGE_OPTIONAL_HEADER_START_ADDR				= "";
@@ -2942,7 +2978,23 @@ public class ApplicationController implements Initializable {
 		IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_ITEM		= null;
 		IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR_ITEM	= null;
 
-		//RVA、SIZE
+		//Raw、RVA、SIZE
+		IMAGE_DIRECTORY_ENTRY_EXPORT_RAW			= "";
+		IMAGE_DIRECTORY_ENTRY_IMPORT_RAW			= "";
+		IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW			= "";
+		IMAGE_DIRECTORY_ENTRY_EXCEPTION_RAW			= "";
+		IMAGE_DIRECTORY_ENTRY_SECURITY_RAW			= "";
+		IMAGE_DIRECTORY_ENTRY_BASERELOC_RAW			= "";
+		IMAGE_DIRECTORY_ENTRY_DEBUG_RAW				= "";
+		IMAGE_DIRECTORY_ENTRY_ARCHITECTURE_RAW		= "";
+		IMAGE_DIRECTORY_ENTRY_GLOBALPTR_RAW			= "";
+		IMAGE_DIRECTORY_ENTRY_TLS_RAW				= "";
+		IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG_RAW		= "";
+		IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT_RAW		= "";
+		IMAGE_DIRECTORY_ENTRY_IAT_RAW				= "";
+		IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_RAW		= "";
+		IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR_RAW	= "";
+
 		IMAGE_DIRECTORY_ENTRY_EXPORT_RVA			= "";
 		IMAGE_DIRECTORY_ENTRY_IMPORT_RVA			= "";
 		IMAGE_DIRECTORY_ENTRY_RESOURCE_RVA			= "";
@@ -3057,6 +3109,16 @@ public class ApplicationController implements Initializable {
 				idConsole.setText("It's not PE File format.");
 				return;
 			}
+
+			/*
+			 * DOS_STUB
+			 */
+			makeDosStub(root, DOS_STUB_START_ADDR);
+
+			/*
+			 * RICH_HEADER
+			 */
+			makeRichHeader(root, RICH_HEADER_START_ADDR);
 
 			/*
 			 * IMAGE_NT_HEADERS
@@ -3201,6 +3263,7 @@ public class ApplicationController implements Initializable {
 		String value	= "";
 		String analysis	= "";
 		String notes	= "";
+		int v			= 0;
 
 		//IMAGE_DOS_HEADER
 		name		= "IMAGE_DOS_HEADER";
@@ -3594,6 +3657,7 @@ public class ApplicationController implements Initializable {
 		for(int i=offset+size-1; i>=offset; i-- ){
 			value	+= String.format("%02X", data[i]).toUpperCase();
 		}
+		v			= getStringToInt(value, false);
 		analysis	= "";
 		notes		= e_lfanewNotes;
 		beforesize	= size;
@@ -3606,9 +3670,376 @@ public class ApplicationController implements Initializable {
 		//IMAGE_NT_HEADERアドレス格納
 		IMAGE_NT_HEADER_START_ADDR	= getAddStrAddr(IMAGE_DOS_HEADER_START_ADDR, false, value, false);
 
+		//RICH_HEADERサイズ格納
+		RICH_HEADER_SIZE		= v-getStringToInt(RICH_HEADER_START_ADDR, false);
+
 		root.getChildren().add(IMAGE_DOS_HEADERItem);
 
 		return true;
+
+	}
+
+	private void makeDosStub(TreeItem<WinPE32TreeTableRecord> root, String strStartAddr) {
+
+		//開始アドレス取得
+		int startAddr	= getStringToInt(strStartAddr, false);
+
+		//データ取得
+		int dataSize	= DOS_STUB_SIZE;
+		byte[] data		= getBintableBytes(startAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= startAddr;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		String notes	= "";
+
+		//DOS_STUB
+		name		= "DOS_STUB";
+		rawAddr		+= beforesize;
+		raw			= rawAddr;
+		offset		= 0x0;
+		size		= DOS_STUB_SIZE;
+		value		= "";
+		analysis 	= "";
+		notes		= DOS_STUBNotes;
+		beforesize	= 0;
+
+		WinPE32TreeTableRecord DOS_STUB					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> DOS_STUBItem 	= new TreeItem<>(DOS_STUB);
+//		DOS_STUBItem.setExpanded(true);
+		root.getChildren().add(DOS_STUBItem);
+
+	}
+
+	private void makeRichHeader(TreeItem<WinPE32TreeTableRecord> root, String strStartAddr) {
+
+		//開始アドレス取得
+		int startAddr	= getStringToInt(strStartAddr, false);
+
+		//データ取得
+		int dataSize	= RICH_HEADER_SIZE;
+		byte[] data		= getBintableBytes(startAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= startAddr;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		String notes	= "";
+		int v			= 0;
+		int off			= 0;
+
+		//カウント
+		int count		= 0;
+
+		//保存用
+		int comp_id_count	= 0;
+		int checksum		= 0;
+
+
+		//RICH_HEADER
+		name		= "RICH_HEADER";
+		rawAddr		+= beforesize;
+		raw			= rawAddr;
+		offset		= 0x0;
+		size		= RICH_HEADER_SIZE;
+		value		= "";
+		analysis 	= "";
+		notes		= RICH_HEADERNotes;
+		beforesize	= 0;
+
+		WinPE32TreeTableRecord RICH_HEADER					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> RICH_HEADERItem 	= new TreeItem<>(RICH_HEADER);
+//		RICH_HEADERItem.setExpanded(true);
+		root.getChildren().add(RICH_HEADERItem);
+
+
+		//0x00	DWORD	DanS_ID
+		name	= "DanS_ID";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		analysis	= "";
+		notes	= RICH_HEADERDanS_IDNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord DanS_ID					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> DanS_IDItem	= new TreeItem<>(DanS_ID);
+//		DanS_IDItem.setExpanded(true);
+		RICH_HEADERItem.getChildren().add(DanS_IDItem);
+
+
+		//0x04	DWORD	Checksum_Padding_1
+		name	= "Checksum_Padding_1";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		analysis	= "";
+		notes	= RICH_HEADERChecksum_PaddingNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord Checksum_Padding_1				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> Checksum_Padding_1Item	= new TreeItem<>(Checksum_Padding_1);
+//		Checksum_Padding_1Item.setExpanded(true);
+		RICH_HEADERItem.getChildren().add(Checksum_Padding_1Item);
+
+
+		//0x04	DWORD	Checksum_Padding_2
+		name	= "Checksum_Padding_2";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		analysis	= "";
+		notes	= RICH_HEADERChecksum_PaddingNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord Checksum_Padding_2				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> Checksum_Padding_2Item	= new TreeItem<>(Checksum_Padding_2);
+//		Checksum_Padding_2Item.setExpanded(true);
+		RICH_HEADERItem.getChildren().add(Checksum_Padding_2Item);
+
+
+		//0x0C	DWORD	Checksum_Padding_3
+		name	= "Checksum_Padding_3";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		analysis	= "";
+		notes	= RICH_HEADERChecksum_PaddingNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord Checksum_Padding_3				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> Checksum_Padding_3Item	= new TreeItem<>(Checksum_Padding_3);
+//		Checksum_Padding_3Item.setExpanded(true);
+		RICH_HEADERItem.getChildren().add(Checksum_Padding_3Item);
+
+
+		off	= offset+beforesize;
+
+		while(off<RICH_HEADER_SIZE){
+			value	= "";
+			for(int i=off; i<off+DWORD*2; i++){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+
+			if(value.startsWith("52696368")){	//Rich
+				value	= "";
+				off		+= DWORD;
+
+				//checksum
+				for(int i=off+DWORD-1; i>=off; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+
+				checksum	= getStringToInt(value, false);
+
+				break;
+			}
+
+			comp_id_count++;
+			off	+=	DWORD*2;
+		}
+
+		if(checksum==0){
+			return;
+		}
+
+
+		value	= DanS_ID.getValue();
+		v		= getStringToInt(value, false)^checksum;
+		byte[] b = ByteBuffer.allocate(4).putInt(v).array();
+		analysis	= "";
+		analysis	+= "0x"+value+"^Checksum=";
+		value	= "";
+		for(int i=DWORD-1; i>=0; i--){
+			value	+= String.format("%c", b[i]);
+		}
+		analysis	+= value;
+		DanS_ID.setAnalysis(analysis);
+
+
+		while(count<comp_id_count){
+
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			offset	= offset + beforesize;
+			size	= DWORD*2;
+
+			makeCompID(RICH_HEADERItem, String.format("%08X", raw).toUpperCase(), offset, count, checksum);
+
+			beforesize	= size;
+			count++;
+		}
+
+
+		//0xXX	DWORD	Rich_ID
+		name	= "Rich_ID";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		analysis	= "";
+		for(int i=offset; i<offset+size; i++){
+			analysis	+= String.format("%c", data[i]);
+		}
+		notes	= RICH_HEADERRich_IDNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord Rich_ID					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> Rich_IDItem	= new TreeItem<>(Rich_ID);
+//		Rich_IDItem.setExpanded(true);
+		RICH_HEADERItem.getChildren().add(Rich_IDItem);
+
+
+		//0xXX	DWORD	Checksum
+		name	= "Checksum";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		analysis	= "";
+		analysis	+= "0x"+value;
+		notes	= RICH_HEADERChecksumNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord Checksum				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> ChecksumItem	= new TreeItem<>(Checksum);
+//		ChecksumItem.setExpanded(true);
+		RICH_HEADERItem.getChildren().add(ChecksumItem);
+
+	}
+
+	private void makeCompID(TreeItem<WinPE32TreeTableRecord> item, String strStartAddr, int off, int count, int checksum) {
+
+		//開始アドレス取得
+		int startAddr	= getStringToInt(strStartAddr, false);
+
+		//データ取得
+		int dataSize	= DWORD*2;
+		byte[] data		= getBintableBytes(startAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= startAddr;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		String notes	= "";
+		int v			= 0;
+
+		String strTmp	= "";
+
+
+		//Comp_ID
+		name		= "Comp_ID["+count+"]";
+		rawAddr		+= beforesize;
+		raw			= rawAddr;
+		offset		= 0;
+		size		= DWORD*2;
+		value		= "";
+		analysis 	= "";
+		notes		= RICH_HEADERComp_IDNotes;
+		beforesize	= 0;
+
+		WinPE32TreeTableRecord Comp_ID					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", off).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> Comp_IDItem 	= new TreeItem<>(Comp_ID);
+//		Comp_IDItem.setExpanded(true);
+		item.getChildren().add(Comp_IDItem);
+
+
+		//0x00	DWORD	Value
+		name	= "Value";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		v			= getStringToInt(value, false)^checksum;
+		analysis	= "";
+		analysis	+= "0x"+value+"^Checksum=0x"+String.format("%08X", v).toUpperCase()+"\n";
+		analysis	+= "id=0x"+String.format("%08X", v).toUpperCase()+">>0x10="+(v>>0x10)+"\n";
+		analysis	+= "version=0x"+String.format("%08X", v).toUpperCase()+"&0xFFFF="+(v&0xffff)+"\n";
+		notes	= RICH_HEADERValueNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord Value				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> ValueItem	= new TreeItem<>(Value);
+//		ValueItem.setExpanded(true);
+		Comp_IDItem.getChildren().add(ValueItem);
+
+		strTmp		= "";
+		strTmp		+= "id="+(v>>0x10)+", "+"version="+(v&0xffff);
+
+
+		//0x04	DWORD	Count
+		name	= "Count";
+		rawAddr	+= beforesize;
+		raw		= rawAddr;
+		offset	= offset + beforesize;
+		size	= DWORD;
+		value	= "";
+		for(int i=offset+size-1; i>=offset; i--){
+			value	+= String.format("%02X", data[i]).toUpperCase();
+		}
+		v			= getStringToInt(value, false)^checksum;
+		analysis	= "";
+		analysis	= "0x"+value+"^Checksum=0x"+String.format("%08X", v).toUpperCase()+"="+v;
+		notes	= RICH_HEADERCountNotes;
+		beforesize	= size;
+
+		WinPE32TreeTableRecord Count				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		TreeItem<WinPE32TreeTableRecord> CountItem	= new TreeItem<>(Count);
+//		CountItem.setExpanded(true);
+		Comp_IDItem.getChildren().add(CountItem);
+
+		strTmp	+= ", ";
+		strTmp	+= "count="+v;
+
+		Comp_ID.setName(Comp_ID.getName()+":"+strTmp);
 
 	}
 
@@ -6701,6 +7132,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageExportDirectory(TreeItem<WinPE32TreeTableRecord> item){
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_EXPORT_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_EXPORT_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -6764,7 +7198,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_EXPORT_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_EXPORT_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - startSectionRawAddr;
@@ -7561,6 +7995,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageImportDescriptor(TreeItem<WinPE32TreeTableRecord> item){
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_IMPORT_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_IMPORT_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -7619,7 +8056,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_IMPORT_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_IMPORT_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - startSectionRawAddr;
@@ -8423,6 +8860,8 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageResourceDirectory(TreeItem<WinPE32TreeTableRecord> item) {
 
+		IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_RESOURCE_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -8469,17 +8908,17 @@ public class ApplicationController implements Initializable {
 					sectionRVASize		= section.getVirtualSize();
 					addrDiff			= section.getDiff();
 
-					rawAddr	= getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RVA, false)-addrDiff;
+					rawAddr	= getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false);
 					raw		= rawAddr;
 					rva		= getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RVA, false);
 
-					makeResourceDirectory(item, String.format("%08X", rva).toUpperCase(), String.format("%08X", raw).toUpperCase(), section, level);
+					makeResourceDirectory(item, String.format("%08X", rva).toUpperCase(), String.format("%08X", raw).toUpperCase(), level);
 				}
 			}
 		}
 	}
 
-	private void makeResourceDirectory(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, Section section, int level) {
+	private void makeResourceDirectory(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, int level) {
 
 		//データ取得用変数
 		byte[] data		= null;
@@ -8528,7 +8967,7 @@ public class ApplicationController implements Initializable {
 		beforesize	= 0;
 		baseOffset	= offset;
 
-		WinPE32TreeTableRecord IMAGE_RESOURCE_DIRECTORY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-section.getRawAddress()).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		WinPE32TreeTableRecord IMAGE_RESOURCE_DIRECTORY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
 		TreeItem<WinPE32TreeTableRecord> IMAGE_RESOURCE_DIRECTORYItem 	= new TreeItem<>(IMAGE_RESOURCE_DIRECTORY);
 //		IMAGE_RESOURCE_DIRECTORYItem.setExpanded(true);
 		item.getChildren().add(IMAGE_RESOURCE_DIRECTORYItem);
@@ -8688,7 +9127,7 @@ public class ApplicationController implements Initializable {
 		offset	+= beforesize;
 
 		//RESOURCE_DIRECTORY_ENTRY作成
-		makeResourceDirectoryEntryName(IMAGE_RESOURCE_DIRECTORYItem, String.format("%08X", rva).toUpperCase(), String.format("%08X", raw).toUpperCase(), section, level, numNameEntry);
+		makeResourceDirectoryEntryName(IMAGE_RESOURCE_DIRECTORYItem, String.format("%08X", rva).toUpperCase(), String.format("%08X", raw).toUpperCase(), level, numNameEntry);
 
 		if(numNameEntry>0){
 			beforesize	= RESOURCE_DIRECTORY_ENTRY_SIZE*numNameEntry;
@@ -8700,11 +9139,11 @@ public class ApplicationController implements Initializable {
 		}
 
 		//RESOURCE_DIRECTORY_ENTRY作成
-		makeResourceDirectoryEntryId(IMAGE_RESOURCE_DIRECTORYItem, String.format("%08X", rva).toUpperCase(), String.format("%08X", raw).toUpperCase(), section, level, numIdEntry);
+		makeResourceDirectoryEntryId(IMAGE_RESOURCE_DIRECTORYItem, String.format("%08X", rva).toUpperCase(), String.format("%08X", raw).toUpperCase(), level, numIdEntry);
 
 	}
 
-	private void makeResourceDirectoryEntryName(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, Section section, int level, int numNameEntry) {
+	private void makeResourceDirectoryEntryName(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, int level, int numNameEntry) {
 
 		//開始アドレス取得
 		int startRawAddr		= getStringToInt(strRawAddr, false);
@@ -8773,7 +9212,7 @@ public class ApplicationController implements Initializable {
 			beforesize	= 0;
 			baseOffset	= offset;
 
-			WinPE32TreeTableRecord RESOURCE_DIRECTORY_ENTRY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-section.getRawAddress()).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			WinPE32TreeTableRecord RESOURCE_DIRECTORY_ENTRY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
 			TreeItem<WinPE32TreeTableRecord> RESOURCE_DIRECTORY_ENTRYItem 	= new TreeItem<>(RESOURCE_DIRECTORY_ENTRY);
 //			RESOURCE_DIRECTORY_ENTRYItem.setExpanded(true);
 			item.getChildren().add(RESOURCE_DIRECTORY_ENTRYItem);
@@ -8809,7 +9248,7 @@ public class ApplicationController implements Initializable {
 
 			//NameRVAなら、RESOURCE_DIRECTRY_STRING作成
 			if(nameOffsetFlag){
-				NAME = makeResourceDirectoryString(NameOffsetItem, String.format("%08X", section.getVirtualAddress()+nameOffset).toUpperCase(), String.format("%08X", section.getRawAddress()+nameOffset).toUpperCase(), section);
+				NAME = makeResourceDirectoryString(NameOffsetItem, String.format("%08X", getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+nameOffset).toUpperCase(), String.format("%08X", getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+nameOffset).toUpperCase());
 
 				RESOURCE_DIRECTORY_ENTRY.setName(RESOURCE_DIRECTORY_ENTRY.getName()+":Name="+NAME);
 			}
@@ -8853,14 +9292,14 @@ public class ApplicationController implements Initializable {
 			RESOURCE_DIRECTORY_ENTRYItem.getChildren().add(DataEntryOffsetSubdirectoryOffsetItem);
 
 			if(subdirectoryOffsetFlag){	//SubdirectoryOffsetならRESOURCE_DIRECTORYを作成
-				makeResourceDirectory(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", section.getVirtualAddress()+offsetToDirectory).toUpperCase(), String.format("%08X", section.getRawAddress()+offsetToDirectory).toUpperCase(), section, level);
+				makeResourceDirectory(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToDirectory).toUpperCase(), String.format("%08X",  getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToDirectory).toUpperCase(), level);
 			}else if(dataEntryOffsetFlag){	//DataEntryRVAなら、RESOURCE_DATA_ENTRY作成
-				makeResourceDataEntry(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", section.getVirtualAddress()+offsetToData).toUpperCase(), String.format("%08X", section.getRawAddress()+offsetToData).toUpperCase(), section);
+				makeResourceDataEntry(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToData).toUpperCase(), String.format("%08X",  getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToData).toUpperCase());
 			}
 		}
 	}
 
-	private void makeResourceDirectoryEntryId(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, Section section, int level, int numIdEntry) {
+	private void makeResourceDirectoryEntryId(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, int level, int numIdEntry) {
 
 		//開始アドレス取得
 		int startRawAddr		= getStringToInt(strRawAddr, false);
@@ -8923,7 +9362,7 @@ public class ApplicationController implements Initializable {
 			beforesize	= 0;
 			baseOffset	= offset;
 
-			WinPE32TreeTableRecord RESOURCE_DIRECTORY_ENTRY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-section.getRawAddress()).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			WinPE32TreeTableRecord RESOURCE_DIRECTORY_ENTRY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
 			TreeItem<WinPE32TreeTableRecord> RESOURCE_DIRECTORY_ENTRYItem 	= new TreeItem<>(RESOURCE_DIRECTORY_ENTRY);
 //			RESOURCE_DIRECTORY_ENTRYItem.setExpanded(true);
 			item.getChildren().add(RESOURCE_DIRECTORY_ENTRYItem);
@@ -9062,14 +9501,14 @@ public class ApplicationController implements Initializable {
 			RESOURCE_DIRECTORY_ENTRYItem.getChildren().add(DataEntryOffsetSubdirectoryOffsetItem);
 
 			if(subdirectoryOffsetFlag){	//SubdirectoryOffsetならRESOURCE_DIRECTORYを作成
-				makeResourceDirectory(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", section.getVirtualAddress()+offsetToDirectory).toUpperCase(), String.format("%08X", section.getRawAddress()+offsetToDirectory).toUpperCase(), section, level);
+				makeResourceDirectory(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToDirectory).toUpperCase(), String.format("%08X",  getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToDirectory).toUpperCase(), level);
 			}else if(dataEntryOffsetFlag){	//DataEntryRVAなら、RESOURCE_DATA_ENTRY作成
-				makeResourceDataEntry(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", section.getVirtualAddress()+offsetToData).toUpperCase(), String.format("%08X", section.getRawAddress()+offsetToData).toUpperCase(), section);
+				makeResourceDataEntry(DataEntryOffsetSubdirectoryOffsetItem, String.format("%08X", getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToData).toUpperCase(), String.format("%08X",  getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)+offsetToData).toUpperCase());
 			}
 		}
 	}
 
-	private String makeResourceDirectoryString(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, Section section){
+	private String makeResourceDirectoryString(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr){
 
 		//開始アドレス取得
 		int startRawAddr		= getStringToInt(strRawAddr, false);
@@ -9120,7 +9559,7 @@ public class ApplicationController implements Initializable {
 		beforesize	= 0;
 		baseOffset	= offset;
 
-		WinPE32TreeTableRecord RESOURCE_DIRECTORY_STRING				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-section.getRawAddress()).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		WinPE32TreeTableRecord RESOURCE_DIRECTORY_STRING				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
 		TreeItem<WinPE32TreeTableRecord> RESOURCE_DIRECTORY_STRINGItem 	= new TreeItem<>(RESOURCE_DIRECTORY_STRING);
 //		RESOURCE_DIRECTORY_STRINGItem.setExpanded(true);
 		item.getChildren().add(RESOURCE_DIRECTORY_STRINGItem);
@@ -9191,7 +9630,7 @@ public class ApplicationController implements Initializable {
 		return NAME;
 	}
 
-	private void makeResourceDataEntry(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr, Section section){
+	private void makeResourceDataEntry(TreeItem<WinPE32TreeTableRecord> item, String strRVAAddr, String strRawAddr){
 
 		//開始アドレス取得
 		int startRawAddr		= getStringToInt(strRawAddr, false);
@@ -9245,7 +9684,7 @@ public class ApplicationController implements Initializable {
 		beforesize	= 0;
 		baseOffset	= offset;
 
-		WinPE32TreeTableRecord RESOURCE_DATA_ENTRY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-section.getRawAddress()).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		WinPE32TreeTableRecord RESOURCE_DATA_ENTRY					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
 		TreeItem<WinPE32TreeTableRecord> RESOURCE_DATA_ENTRYItem 	= new TreeItem<>(RESOURCE_DATA_ENTRY);
 //		RESOURCE_DATA_ENTRYItem.setExpanded(true);
 		item.getChildren().add(RESOURCE_DATA_ENTRYItem);
@@ -9361,7 +9800,7 @@ public class ApplicationController implements Initializable {
 		notes		= RESOURCE_DATANotes;
 		beforesize	= 0;
 
-		WinPE32TreeTableRecord RESOURCE_DATA				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+		WinPE32TreeTableRecord RESOURCE_DATA				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", raw-getStringToInt(IMAGE_DIRECTORY_ENTRY_RESOURCE_RAW, false)).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
 		TreeItem<WinPE32TreeTableRecord> RESOURCE_DATAItem 	= new TreeItem<>(RESOURCE_DATA);
 //		RESOURCE_DATAItem.setExpanded(true);
 		DataRVAItem.getChildren().add(RESOURCE_DATAItem);
@@ -9369,6 +9808,9 @@ public class ApplicationController implements Initializable {
 	}
 
 	private void makeImageRuntimeFunctionEntry(TreeItem<WinPE32TreeTableRecord> item) {
+
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_EXCEPTION_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_EXCEPTION_RVA);
 
 		//セクション用変数
 		Section section				= null;
@@ -9409,7 +9851,7 @@ public class ApplicationController implements Initializable {
 					addrDiff			= section.getDiff();
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_EXCEPTION_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_EXCEPTION_RAW, false);
 					raw			= rawAddr;
 					rva			= getStringToInt(IMAGE_DIRECTORY_ENTRY_EXCEPTION_RVA, false);
 
@@ -11096,11 +11538,14 @@ public class ApplicationController implements Initializable {
 //					System.out.println(remainingDataRawAddr);
 //					System.out.println(reaminingDataRawSize);
 
+					//Raw取得(RemainingData)
+					IMAGE_DIRECTORY_ENTRY_SECURITY_RAW	= IMAGE_DIRECTORY_ENTRY_SECURITY_RVA;
+
 					//残りデータ取得
 					data		= getBintableBytes(getStringToInt(remainingDataRawAddr, false), reaminingDataRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_SECURITY_RVA, false);
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_SECURITY_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - getStringToInt(remainingDataRawAddr, false);
@@ -11235,6 +11680,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageBaseRelocation(TreeItem<WinPE32TreeTableRecord> item) {
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_BASERELOC_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_BASERELOC_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -11295,7 +11743,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_BASERELOC_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_BASERELOC_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - startSectionRawAddr;
@@ -11467,6 +11915,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageDebugDirectoty(TreeItem<WinPE32TreeTableRecord> item) {
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_DEBUG_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_DEBUG_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -11525,7 +11976,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_DEBUG_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_DEBUG_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - startSectionRawAddr;
@@ -11863,6 +12314,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageTlsDirectory(TreeItem<WinPE32TreeTableRecord> item) {
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_TLS_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_TLS_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -11915,7 +12369,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_TLS_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_TLS_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - startSectionRawAddr;
@@ -12231,6 +12685,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageLoadConfigDirectory(TreeItem<WinPE32TreeTableRecord> item) {
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -12283,7 +12740,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - startSectionRawAddr;
@@ -12875,6 +13332,7 @@ public class ApplicationController implements Initializable {
 						}
 						if((v&0xF0000000)!=0){
 							analysis	+= "IMAGE_GUARD_CF_FUNCTION_TABLE_SIZE_MASK(0xF0000000)\n";
+							analysis	+= "=>the additional count of bytes per control flow guard function table entry=GuardFlags>>IMAGE_GUARD_CF_FUNCTION_TABLE_SIZE_SHIFT(28)="+(v>>28)+" bytes";
 						}
 						notes		= IMAGE_LOAD_CONFIG_DIRECTORYGuardFlagsNotes;
 						beforesize	= size;
@@ -13581,6 +14039,7 @@ public class ApplicationController implements Initializable {
 						}
 						if((v&0xF0000000)!=0){
 							analysis	+= "IMAGE_GUARD_CF_FUNCTION_TABLE_SIZE_MASK(0xF0000000)\n";
+							analysis	+= "=>the additional count of bytes per control flow guard function table entry=GuardFlags>>IMAGE_GUARD_CF_FUNCTION_TABLE_SIZE_SHIFT(28)="+(v>>28)+" bytes";
 						}
 						notes		= IMAGE_LOAD_CONFIG_DIRECTORYGuardFlagsNotes;
 						beforesize	= size;
@@ -13711,6 +14170,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImportAddressTable(TreeItem<WinPE32TreeTableRecord> item) {
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_IAT_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_IAT_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -13771,7 +14233,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_IAT_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_IAT_RAW, false);
 					rva			= getStringToInt(IMAGE_DIRECTORY_ENTRY_IAT_RVA, false);
 
 					//データオフセット設定
@@ -13947,6 +14409,9 @@ public class ApplicationController implements Initializable {
 
 	private void makeImageDelayImportDescriptor(TreeItem<WinPE32TreeTableRecord> item) {
 
+		//Raw取得
+		IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_RAW	= getRVAAddrToRawAddr(IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_RVA);
+
 		//セクション用変数
 		Section section				= null;
 		Iterator<Section> iterator	= sectionList.iterator();
@@ -14005,7 +14470,7 @@ public class ApplicationController implements Initializable {
 					data		= getBintableBytes(startSectionRawAddr, sectionRawSize);
 
 					//開始アドレス設定
-					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_RVA, false)-addrDiff;
+					rawAddr		= getStringToInt(IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_RAW, false);
 
 					//データオフセット設定
 					offset		= rawAddr - startSectionRawAddr;
@@ -15120,6 +15585,10 @@ public class ApplicationController implements Initializable {
 		int v	= 0;
 
 		String strRawAddr	= "00000000";
+
+		if(strRVAAddr==null || strRVAAddr=="" || strRVAAddr.equals("00000000")){
+			return strRawAddr;
+		}
 
 		if(magicNumber.equals("010B")) {	//PE32
 			while(iterator.hasNext()){
