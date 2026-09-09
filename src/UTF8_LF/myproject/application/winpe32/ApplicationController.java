@@ -3723,6 +3723,10 @@ public class ApplicationController implements Initializable {
 		int startAddr	= getStringToInt(strStartAddr, false);
 
 		//データ取得
+		if(RICH_HEADER_SIZE<=0){	//RICH_HEADERなし
+			return;
+		}
+
 		int dataSize	= RICH_HEADER_SIZE;
 		byte[] data		= getBintableBytes(startAddr, dataSize);
 
