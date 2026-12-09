@@ -437,6 +437,87 @@ public class ApplicationController implements Initializable {
 	//SECTION_DATA notes
 	private String SECTION_DATANotes								= "";
 
+	//RPC_SERVER_INTERFACE notes
+	private String RPC_SERVER_INTERFACENotes							= "";
+	private String RPC_SERVER_INTERFACE_LengthNotes						= "";
+	private String RPC_SERVER_INTERFACE_InterfaceIdNotes				= "";
+	private String RPC_SERVER_INTERFACE_TransferSyntaxNotes				= "";
+	private String RPC_SERVER_INTERFACE_Padding1Notes					= "";
+	private String RPC_SERVER_INTERFACE_DispatchTableNotes				= "";
+	private String RPC_SERVER_INTERFACE_RpcProtseqEndpointCountNotes	= "";
+	private String RPC_SERVER_INTERFACE_RpcProtseqEndpointNotes			= "";
+	private String RPC_SERVER_INTERFACE_DefaultManagerEpvNotes			= "";
+	private String RPC_SERVER_INTERFACE_InterpreterInfoNotes			= "";
+	private String RPC_SERVER_INTERFACE_FlagsNotes						= "";
+	private String RPC_SERVER_INTERFACE_Padding2Notes					= "";
+
+	//RPC_SYNTAX_IDENTIFIER notes
+	private String RPC_SYNTAX_IDENTIFIERNotes							= "";
+	private String RPC_SYNTAX_IDENTIFIER_SyntaxGUIDNotes				= "";
+	private String RPC_SYNTAX_IDENTIFIER_SyntaxVersionMajorVersionNotes	= "";
+	private String RPC_SYNTAX_IDENTIFIER_SyntaxVersionMinorVersionNotes	= "";
+
+	//RPC_DISPATCH_TABLE notes
+	private String RPC_DISPATCH_TABLENotes							= "";
+	private String RPC_DISPATCH_TABLE_DispatchTableCountNotes		= "";
+	private String RPC_DISPATCH_TABLE_PaddingNotes					= "";
+	private String RPC_DISPATCH_TABLE_DispatchTableNotes			= "";
+	private String RPC_DISPATCH_TABLE_ReservedNotes					= "";
+
+	//RPC_DISPATCH_FUNCTION notes
+	private String RPC_DISPATCH_FUNCTIONNotes						= "";
+
+	//MIDL_SERVER_INFO notes
+	private String MIDL_SERVER_INFONotes							= "";
+	private String MIDL_SERVER_INFO_pStubDescNotes					= "";
+	private String MIDL_SERVER_INFO_DispatchTableNotes				= "";
+	private String MIDL_SERVER_INFO_ProcStringNotes					= "";
+	private String MIDL_SERVER_INFO_FmtStringOffsetNotes			= "";
+	private String MIDL_SERVER_INFO_ThunkTableNotes					= "";
+	private String MIDL_SERVER_INFO_pTransferSyntaxNotes			= "";
+	private String MIDL_SERVER_INFO_nCountNotes						= "";
+	private String MIDL_SERVER_INFO_pSyntaxInfoNotes				= "";
+
+	//MIDL_STUB_DESC Notes
+	private String MIDL_STUB_DESCNotes													= "";
+	private String MIDL_STUB_DESC_RpcInterfaceInformationNotes							= "";
+	private String MIDL_STUB_DESC_pfnAllocateNotes										= "";
+	private String MIDL_STUB_DESC_pfnFreeNotes											= "";
+	private String MIDL_STUB_DESC_pAutoHandle_pPrimitiveHandle_pGenericBindingInfoNotes	= "";
+	private String MIDL_STUB_DESC_apfnNdrRundownRoutinesNotes							= "";
+	private String MIDL_STUB_DESC_aGenericBindingRoutinePairsNotes						= "";
+	private String MIDL_STUB_DESC_apfnExprEvalNotes										= "";
+	private String MIDL_STUB_DESC_aXmitQuintupleNotes									= "";
+	private String MIDL_STUB_DESC_pFormatTypesNotes										= "";
+	private String MIDL_STUB_DESC_fCheckBoundsNotes										= "";
+	private String MIDL_STUB_DESC_VersionNotes											= "";
+	private String MIDL_STUB_DESC_pMallocFreeStructNotes								= "";
+	private String MIDL_STUB_DESC_MIDLVersionNotes										= "";
+	private String MIDL_STUB_DESC_PaddingNotes											= "";
+	private String MIDL_STUB_DESC_CommFaultOffsetsNotes									= "";
+	private String MIDL_STUB_DESC_aUserMarshalQuadrupleNotes							= "";
+	private String MIDL_STUB_DESC_NotifyRoutineTableNotes								= "";
+	private String MIDL_STUB_DESC_mFlagsNotes											= "";
+	private String MIDL_STUB_DESC_CsRoutineTablesNotes									= "";
+	private String MIDL_STUB_DESC_ProxyServerInfoNotes									= "";
+	private String MIDL_STUB_DESC_pExprInfoNotes										= "";
+
+	//SERVER_ROUTINE notes
+	private String SERVER_ROUTINENotes								= "";
+
+	//MIDL_PROC_FORMAT_STRING notes
+	private String MIDL_PROC_FORMAT_STRINGNotes						= "";
+	private String MIDL_PROC_FORMAT_STRING_PadNotes					= "";
+	private String MIDL_PROC_FORMAT_STRING_FormatNotes				= "";
+
+	//FmtStringOffsetTable notes
+	private String FmtStringOffsetTableNotes						= "";
+
+	//MIDL_TYPE_FORMAT_STRING notes
+	private String MIDL_TYPE_FORMAT_STRINGNotes						= "";
+	private String MIDL_TYPE_FORMAT_STRING_PadNotes					= "";
+	private String MIDL_TYPE_FORMAT_STRING_FormatNotes				= "";
+
 	//REMAINING_DATA notes
 	private String REMAINING_DATANotes								= "";
 
@@ -839,6 +920,9 @@ public class ApplicationController implements Initializable {
 	private int IMAGE_DIRECTORY_ENTRY_IAT_RVA_SIZE				= 0;
 	private int IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT_RVA_SIZE		= 0;
 	private int IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR_RVA_SIZE	= 0;
+
+	//イメージベースアドレス
+	private String imageBaseAddrStr	= "";
 
 	//セクション数
 	private int sectionCount	= 0;
@@ -3030,6 +3114,9 @@ public class ApplicationController implements Initializable {
 		//
 		IMAGE_SIZEOF_SHORT_NAME	= 8;
 
+		//イメージベースアドレス
+		imageBaseAddrStr	= "";
+
 		//セクション数
 		sectionCount	= 0;
 
@@ -4662,6 +4749,7 @@ public class ApplicationController implements Initializable {
 			for(int i=offset+size-1; i>=offset; i-- ){
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
+			imageBaseAddrStr	= value;
 			analysis	= "";
 			notes		= ImageBaseNotes;
 			beforesize	= size;
@@ -4683,6 +4771,7 @@ public class ApplicationController implements Initializable {
 			for(int i=offset+size-1; i>=offset; i-- ){
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
+			imageBaseAddrStr	= value;
 			analysis	= "";
 			notes		= ImageBaseNotes;
 			beforesize	= size;
@@ -6685,6 +6774,7 @@ public class ApplicationController implements Initializable {
 		String sectionPointerToLinenumbers	= "";
 		int sectionNumberOfRelocations		= 0;
 		int sectionNumberOfLinenumbers		= 0;
+		int characteristics					= 0;
 
 		sectionList	= new ArrayList<Section>();
 
@@ -6930,100 +7020,101 @@ public class ApplicationController implements Initializable {
 			}
 			analysis	= "";
 			v			= getStringToInt(value, false);
-			if((v & 0x00000008)>0) {
+			characteristics = v;
+			if((v & 0x00000008)!=0) {
 				analysis	+= "IMAGE_SCN_TYPE_NO_PAD(0x00000008)\n";
 			}
-			if((v & 0x00000020)>0) {
+			if((v & 0x00000020)!=0) {
 				analysis	+= "IMAGE_SCN_CNT_CODE(0x00000020)\n";
 			}
-			if((v & 0x00000040)>0) {
+			if((v & 0x00000040)!=0) {
 				analysis	+= "IMAGE_SCN_CNT_INITIALIZED_DATA(0x00000040)\n";
 			}
-			if((v & 0x00000080)>0) {
+			if((v & 0x00000080)!=0) {
 				analysis	+= "IMAGE_SCN_CNT_UNINITIALIZED_DATA(0x00000080)\n";
 			}
-			if((v & 0x00000100)>0) {
+			if((v & 0x00000100)!=0) {
 				analysis	+= "IMAGE_SCN_LNK_OTHER(0x00000100)\n";
 			}
-			if((v & 0x00000200)>0) {
+			if((v & 0x00000200)!=0) {
 				analysis	+= "IMAGE_SCN_LNK_INFO(0x00000200)\n";
 			}
-			if((v & 0x00000800)>0) {
+			if((v & 0x00000800)!=0) {
 				analysis	+= "IMAGE_SCN_LNK_REMOVE(0x00000800)\n";
 			}
-			if((v & 0x00001000)>0) {
+			if((v & 0x00001000)!=0) {
 				analysis	+= "IMAGE_SCN_LNK_COMDAT(0x00001000)\n";
 			}
-			if((v & 0x00008000)>0) {
+			if((v & 0x00008000)!=0) {
 				analysis	+= "IMAGE_SCN_GPREL(0x00008000)\n";
 			}
-			if((v & 0x00020000)>0) {
+			if((v & 0x00020000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_16BIT(0x00020000)\n";
 			}
-			if((v & 0x00100000)>0) {
+			if((v & 0x00100000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_1BYTES(0x00100000)\n";
 			}
-			if((v & 0x00200000)>0) {
+			if((v & 0x00200000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_2BYTES(0x00200000)\n";
 			}
-			if((v & 0x00300000)>0) {
+			if((v & 0x00300000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_4BYTES(0x00300000)\n";
 			}
-			if((v & 0x00400000)>0) {
+			if((v & 0x00400000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_8BYTES(0x00400000)\n";
 			}
-			if((v & 0x00500000)>0) {
+			if((v & 0x00500000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_16BYTES(0x00500000)\n";
 			}
-			if((v & 0x00600000)>0) {
+			if((v & 0x00600000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_32BYTES(0x00600000)\n";
 			}
-			if((v & 0x00700000)>0) {
+			if((v & 0x00700000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_64BYTES(0x00700000)\n";
 			}
-			if((v & 0x00800000)>0) {
+			if((v & 0x00800000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_128BYTES(0x00800000)\n";
 			}
-			if((v & 0x00900000)>0) {
+			if((v & 0x00900000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_256BYTES(0x00900000)\n";
 			}
-			if((v & 0x00A00000)>0) {
+			if((v & 0x00A00000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_512BYTES(0x00A00000)\n";
 			}
-			if((v & 0x00B00000)>0) {
+			if((v & 0x00B00000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_1024BYTES(0x00B00000)\n";
 			}
-			if((v & 0x00C00000)>0) {
+			if((v & 0x00C00000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_2048BYTES(0x00C00000)\n";
 			}
-			if((v & 0x00D00000)>0) {
+			if((v & 0x00D00000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_4096BYTES(0x00D00000)\n";
 			}
-			if((v & 0x00E00000)>0) {
+			if((v & 0x00E00000)!=0) {
 				analysis	+= "IMAGE_SCN_ALIGN_8192BYTES(0x00E00000)\n";
 			}
-			if((v & 0x01000000)>0) {
+			if((v & 0x01000000)!=0) {
 				analysis	+= "IMAGE_SCN_LNK_NRELOC_OVFL(0x01000000)\n";
 			}
-			if((v & 0x02000000)>0) {
+			if((v & 0x02000000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_DISCARDABLE(0x02000000)\n";
 			}
-			if((v & 0x04000000)>0) {
+			if((v & 0x04000000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_NOT_CACHED(0x04000000)\n";
 			}
-			if((v & 0x08000000)>0) {
+			if((v & 0x08000000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_NOT_PAGED(0x08000000)\n";
 			}
-			if((v & 0x10000000)>0) {
+			if((v & 0x10000000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_SHARED(0x10000000)\n";
 			}
-			if((v & 0x20000000)>0) {
+			if((v & 0x20000000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_EXECUTE(0x20000000)\n";
 			}
-			if((v & 0x40000000)>0) {
+			if((v & 0x40000000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_READ(0x40000000)\n";
 			}
-			if((v & 0x80000000)>0) {
+			if((v & 0x80000000)!=0) {
 				analysis	+= "IMAGE_SCN_MEM_WRITE(0x80000000)\n";
 			}
 			notes		= IMAGE_SECTION_HEADERCharacteristicsNotes;
@@ -7040,7 +7131,7 @@ public class ApplicationController implements Initializable {
 
 			//SectionData作成
 			if(sectionSizeOfRawData != 0 && !sectionPointerToRawData.equals("00000000")) {
-				makeSectionData(root, sectionName, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, sectionPointerToRelocations, sectionPointerToLinenumbers, sectionNumberOfRelocations, sectionNumberOfLinenumbers);
+				makeSectionData(root, sectionName, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, sectionPointerToRelocations, sectionPointerToLinenumbers, sectionNumberOfRelocations, sectionNumberOfLinenumbers, characteristics);
 			}
 		}
 
@@ -7081,17 +7172,21 @@ public class ApplicationController implements Initializable {
 
 	}
 
+	private boolean matchGuid(byte[] data, int pos, byte[] guid) {
+		if(data == null || guid == null || pos < 0 || pos > data.length-guid.length) {
+			return false;
+		}
 
-	private void makeSectionData(TreeItem<WinPE32TreeTableRecord> root,
-								 String sectionName,
-								 int sectionVirtualSize,
-								 String sectionVirtualAddress,
-								 int sectionSizeOfRawData,
-								 String sectionPointerToRawData,
-								 String sectionPointerToRelocations,
-								 String sectionPointerToLinenumbers,
-								 int sectionNumberOfRelocations,
-								 int sectionNumberOfLinenumbers) {
+		for(int i=0; i<guid.length; i++) {
+			if(data[pos+i] != guid[i]) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private void makeSectionData(TreeItem<WinPE32TreeTableRecord> root, String sectionName, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, String sectionPointerToRelocations, String sectionPointerToLinenumbers, int sectionNumberOfRelocations, int sectionNumberOfLinenumbers, int characteristics) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -7132,6 +7227,1928 @@ public class ApplicationController implements Initializable {
 //		SECTION_DATAItem.setExpanded(true);
 		root.getChildren().add(SECTION_DATAItem);
 
+		sectionName = sectionName.replaceAll("\\x00", "");
+
+		if((characteristics&0x40000000)>0 && sectionName.equals(".rdata")) {	// IMAGE_SCN_MEM_READ(0x40000000) and .rdata
+			//データ取得
+			data	= getBintableBytes(rawAddr, dataSize);
+			int pos	= 0;
+
+			// DCE_TransferSyntax 8A885D04-1CEB-11C9-9FE8-08002B104860
+			byte[] guid1 = {(byte)0x04, (byte)0x5D, (byte)0x88, (byte)0x8A, (byte)0xEB, (byte)0x1C, (byte)0xC9, (byte)0x11, (byte)0x9F, (byte)0xE8, (byte)0x08, (byte)0x00, (byte)0x2B, (byte)0x10, (byte)0x48, (byte)0x60};
+
+			// NDR64_TransferSyntax "71710533-BEBA-4937-8319-B5DBEF9CCC36
+			byte[] guid2 = {(byte)0x33, (byte)0x05, (byte)0x71, (byte)0x71, (byte)0xBA, (byte)0xBE, (byte)0x37, (byte)0x49, (byte)0x83, (byte)0x19, (byte)0xB5, (byte)0xDB, (byte)0xEF, (byte)0x9C, (byte)0xCC, (byte)0x36};
+
+			// RPC_SERVER_INTERFACE構造体を探す
+			if(magicNumber.equals("010B")) {	//PE32
+/*				for(int i=0; i<dataSize && (i+16)<dataSize; i+=4) {
+					if(!matchGuid(data, i, guid1)) {
+						if(!matchGuid(data, i, guid2)){
+							continue;
+						}
+					}
+
+					if(i < 24) {
+						continue;
+					}
+
+					if(data[i-24] != 0x44) {	// RPC_SERVER_INTERFACE unsigned int Length = 0x44 (32bit)
+						continue;
+					}
+
+					value	= "";
+					for(int j=i+20+4-1; j>=i+20; j--){
+						value	+= String.format("%02X", data[j]).toUpperCase();
+					}
+					int ptr		= getStringToInt(value, false);
+
+					if(ptr == 0) {	// RPC_SERVER_INTERFACE PRPC_DISPATCH_TABLE DispatchTable
+						continue;
+					}
+
+					//RPC_SERVER_INTERFACE作成
+
+				}
+*/			}else if(magicNumber.equals("020B")){	//PE32+
+				for(int i=0; i<dataSize && (i+16)<dataSize; i+=8){
+					if(!matchGuid(data, i, guid1)) {
+						if(!matchGuid(data, i, guid2)){
+							continue;
+						}
+					}
+
+					if(i < 24) {
+						continue;
+					}
+
+					if(data[i-24] != 0x60) {	// RPC_SERVER_INTERFACE unsigned int Length = 0x60 (64bit)
+						continue;
+					}
+
+					value	= "";
+					for(int j=i+20+4+8-1; j>=i+20+4; j--){
+						value	+= String.format("%02X", data[j]).toUpperCase();
+					}
+					long ptr		= getStringToLong(value, false);
+
+					if(ptr == 0) {	// RPC_SERVER_INTERFACE PRPC_DISPATCH_TABLE DispatchTable
+						continue;
+					}
+
+					pos = i-24;
+
+					//RPC_SERVER_INTERFACE作成
+					makeRpcServerInterface(SECTION_DATAItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos);
+				}
+			}
+		}
+	}
+
+	private String getBytesToGuidString(byte[] data, int pos) {
+		String g1	= "";
+		String g2	= "";
+		String g3	= "";
+		String g4	= "";
+		String g5	= "";
+		String guid	= "";
+
+		if(data.length < pos + 16) {
+			return guid;
+		}
+
+		g1	= String.format("%02X", data[pos+3]).toUpperCase() + String.format("%02X", data[pos+2]).toUpperCase() + String.format("%02X", data[pos+1]).toUpperCase() + String.format("%02X", data[pos]).toUpperCase();
+		g2	= String.format("%02X", data[pos+5]).toUpperCase() + String.format("%02X", data[pos+4]).toUpperCase();
+		g3	= String.format("%02X", data[pos+7]).toUpperCase() + String.format("%02X", data[pos+6]).toUpperCase();
+		g4	= String.format("%02X", data[pos+8]).toUpperCase() + String.format("%02X", data[pos+9]).toUpperCase();
+		g5	= String.format("%02X", data[pos+10]).toUpperCase() + String.format("%02X", data[pos+11]).toUpperCase() + String.format("%02X", data[pos+12]).toUpperCase() + String.format("%02X", data[pos+13]).toUpperCase() + String.format("%02X", data[pos+14]).toUpperCase() + String.format("%02X", data[pos+15]).toUpperCase();
+		guid	= g1 + "-" + g2 + "-" + g3 + "-" + g4 + "-" + g5;
+
+		return guid;
+	}
+
+	private void makeRpcServerInterface(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+		int addrDiff				= startSectionRVA - startSectionRawAddr;
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		String tmpStr					= "";
+		String interfaceIdGuid			= "";
+		String interfaceIdMajorVersion	= "";
+		String interfaceIdMinorVersion	= "";
+		int pos2				= 0;
+		int dispatchTableCount	= 0;
+
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//RPC_SERVER_INTERFACE
+			name		= "RPC_SERVER_INTERFACE";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0x60;
+			value		= "";
+			analysis	= "";
+			notes		= RPC_SERVER_INTERFACENotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord RPC_SERVER_INTERFACE					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> RPC_SERVER_INTERFACEItem 	= new TreeItem<>(RPC_SERVER_INTERFACE);
+//			RPC_SERVER_INTERFACEItem.setExpanded(true);
+			item.getChildren().add(RPC_SERVER_INTERFACEItem);
+
+
+			//0x00	unsigned int	Length
+			name	= "Length";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			v			= getStringToInt(value, false);
+			analysis	= String.valueOf(v)+" bytes";
+			notes		= RPC_SERVER_INTERFACE_LengthNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Length					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> LengthItem	= new TreeItem<>(Length);
+//			LengthItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(LengthItem);
+
+
+			//0x04	RPC_SYNTAX_IDENTIFIER	InterfaceId
+			name	= "InterfaceId";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= 0x14;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			interfaceIdGuid	= getBytesToGuidString(data, offset);
+			analysis	+= "GUID=" + interfaceIdGuid + "\n";
+			tmpStr		= String.format("%02X", data[offset+16+1]).toUpperCase() + String.format("%02X", data[offset+16]).toUpperCase();
+			interfaceIdMajorVersion	+= getStringToInt(tmpStr, false);
+			analysis	+= "MajorVersion=" + interfaceIdMajorVersion + "\n";
+			tmpStr		= String.format("%02X", data[offset+18+1]).toUpperCase() + String.format("%02X", data[offset+18]).toUpperCase();
+			interfaceIdMinorVersion	+= getStringToInt(tmpStr, false);
+			analysis	+= "MinorVersion=" + interfaceIdMinorVersion + "\n";
+			notes		= RPC_SERVER_INTERFACE_InterfaceIdNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord InterfaceId					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> InterfaceIdItem	= new TreeItem<>(InterfaceId);
+//			InterfaceIdItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(InterfaceIdItem);
+
+			RPC_SERVER_INTERFACE.setName(RPC_SERVER_INTERFACE.getName()+":GUID="+interfaceIdGuid+", MajorVersion="+interfaceIdMajorVersion+", MinorVersion="+interfaceIdMinorVersion);
+
+
+			//0x18	RPC_SYNTAX_IDENTIFIER	TransferSyntax
+			name	= "TransferSyntax";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= 0x14;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			analysis	+= "GUID=" + getBytesToGuidString(data, offset) + "\n";
+			tmpStr		= String.format("%02X", data[offset+16+1]).toUpperCase() + String.format("%02X", data[offset+16]).toUpperCase();
+			analysis	+= "MajorVersion=" + getStringToInt(tmpStr, false) + "\n";
+			tmpStr		= String.format("%02X", data[offset+18+1]).toUpperCase() + String.format("%02X", data[offset+18]).toUpperCase();
+			analysis	+= "MinorVersion=" + getStringToInt(tmpStr, false) + "\n";
+			notes		= RPC_SERVER_INTERFACE_TransferSyntaxNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord TransferSyntax				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> TransferSyntaxItem	= new TreeItem<>(TransferSyntax);
+//			TransferSyntaxItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(TransferSyntaxItem);
+
+
+			//0x2c	unsigned int	Padding1
+			name	= "Padding1";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			notes		= RPC_SERVER_INTERFACE_Padding1Notes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Padding1					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> Padding1Item	= new TreeItem<>(Padding1);
+//			Padding1Item.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(Padding1Item);
+
+
+			//0x30	PRPC_DISPATCH_TABLE	DispatchTable
+			name	= "DispatchTable";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= RPC_SERVER_INTERFACE_DispatchTableNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord DispatchTable			= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> DispatchTableItem	= new TreeItem<>(DispatchTable);
+//			DispatchTableItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(DispatchTableItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pos2>0 && pos2+0x18<=dataSize) {
+				//RPC_DISPATCH_TABLE作成
+				dispatchTableCount	= makeRpcDispatchTable(DispatchTableItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+			}
+
+
+			//0x38	ULONGLONG	RpcProtseqEndpointCount
+			name	= "RpcProtseqEndpointCount";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= RPC_SERVER_INTERFACE_RpcProtseqEndpointCountNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord RpcProtseqEndpointCount					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> RpcProtseqEndpointCountItem	= new TreeItem<>(RpcProtseqEndpointCount);
+//			RpcProtseqEndpointCountItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(RpcProtseqEndpointCountItem);
+
+
+			//0x40	PRPC_PROTSEQ_ENDPOINT	RpcProtseqEndpoint
+			name	= "RpcProtseqEndpoint";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= RPC_SERVER_INTERFACE_RpcProtseqEndpointNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord RpcProtseqEndpoint			= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> RpcProtseqEndpointItem	= new TreeItem<>(RpcProtseqEndpoint);
+//			RpcProtseqEndpointItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(RpcProtseqEndpointItem);
+
+
+			//0x48	RPC_MGR_EPV __RPC_FAR *	DefaultManagerEpv
+			name	= "DefaultManagerEpv";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= RPC_SERVER_INTERFACE_DefaultManagerEpvNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord DefaultManagerEpv			= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> DefaultManagerEpvItem	= new TreeItem<>(DefaultManagerEpv);
+//			DefaultManagerEpvItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(DefaultManagerEpvItem);
+
+
+			//0x50	void const __RPC_FAR *	InterpreterInfo
+			name	= "InterpreterInfo";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= RPC_SERVER_INTERFACE_InterpreterInfoNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord InterpreterInfo					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> InterpreterInfoItem	= new TreeItem<>(InterpreterInfo);
+//			InterpreterInfoItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(InterpreterInfoItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pos2>0 && pos2+0x40<=dataSize) {
+				//MIDL_SERVER_INFO作成
+				makeMidlServerInfo(InterpreterInfoItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2, dispatchTableCount);
+			}
+
+
+			//0x58	unsigned int	Flags
+			name	= "Flags";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			v			= getStringToInt(value, false);
+			notes		= RPC_SERVER_INTERFACE_FlagsNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Flags				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> FlagsItem	= new TreeItem<>(Flags);
+//			FlagsItem.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(FlagsItem);
+
+
+			//0x5c	unsigned int	Padding2
+			name	= "Padding2";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			notes		= RPC_SERVER_INTERFACE_Padding2Notes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Padding2					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> Padding2Item	= new TreeItem<>(Padding2);
+//			Padding2Item.setExpanded(true);
+			RPC_SERVER_INTERFACEItem.getChildren().add(Padding2Item);
+		}
+	}
+
+	private int makeRpcDispatchTable(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		int dispatchTableCount	= 0;
+		int pos2				= 0;
+
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//RPC_DISPATCH_TABLE
+			name		= "RPC_DISPATCH_TABLE";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0x18;
+			value		= "";
+			analysis	= "";
+			notes		= RPC_DISPATCH_TABLENotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord RPC_DISPATCH_TABLE					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> RPC_DISPATCH_TABLEItem 	= new TreeItem<>(RPC_DISPATCH_TABLE);
+//			RPC_DISPATCH_TABLEItem.setExpanded(true);
+			item.getChildren().add(RPC_DISPATCH_TABLEItem);
+
+
+			//0x00	unsigned int	DispatchTableCount
+			name	= "DispatchTableCount";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			dispatchTableCount = v;
+			analysis	= "";
+			analysis	= String.valueOf(v);
+			notes		= RPC_DISPATCH_TABLE_DispatchTableCountNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord DispatchTableCount				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> DispatchTableCountItem	= new TreeItem<>(DispatchTableCount);
+//			DispatchTableCountItem.setExpanded(true);
+			RPC_DISPATCH_TABLEItem.getChildren().add(DispatchTableCountItem);
+
+
+			//0x04	unsigned int	Padding
+			name	= "Padding";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			notes		= RPC_DISPATCH_TABLE_PaddingNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Padding					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> PaddingItem	= new TreeItem<>(Padding);
+//			PaddingItem.setExpanded(true);
+			RPC_DISPATCH_TABLEItem.getChildren().add(PaddingItem);
+
+
+			//0x10	RPC_DISPATCH_FUNCTION __RPC_FAR *	DispatchTable
+			name	= "DispatchTable";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= RPC_DISPATCH_TABLE_DispatchTableNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord DispatchTable				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> DispatchTableItem	= new TreeItem<>(DispatchTable);
+//			DispatchTableItem.setExpanded(true);
+			RPC_DISPATCH_TABLEItem.getChildren().add(DispatchTableItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(dispatchTableCount>0 && pos2>0 && pos2+ULONGLONG*dispatchTableCount<=dataSize) {
+				//RPC_DISPATCH_FUNCTION作成
+				makeRpcDispatchFunction(DispatchTableItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2, dispatchTableCount);
+			}
+
+
+			//0x10	LONG_PTR	Reserved
+			name	= "Reserved";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			notes		= RPC_DISPATCH_TABLE_ReservedNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Reserved					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> ReservedItem	= new TreeItem<>(Reserved);
+//			ReservedItem.setExpanded(true);
+			RPC_DISPATCH_TABLEItem.getChildren().add(ReservedItem);
+		}
+
+		return dispatchTableCount;
+	}
+
+	private void makeRpcDispatchFunction(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int dispatchTableCount) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//RPC_DISPATCH_FUNCTION
+			name		= "RPC_DISPATCH_FUNCTION";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= ULONGLONG*dispatchTableCount;
+			value		= "";
+			analysis	= "";
+			notes		= RPC_DISPATCH_FUNCTIONNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord RPC_DISPATCH_FUNCTION				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> RPC_DISPATCH_FUNCTIONItem 	= new TreeItem<>(RPC_DISPATCH_FUNCTION);
+//			RPC_DISPATCH_FUNCTIONItem.setExpanded(true);
+			item.getChildren().add(RPC_DISPATCH_FUNCTIONItem);
+
+			for(int j=0; j<dispatchTableCount; j++) {
+				//0xXX	__RPC_FAR * RPC_DISPATCH_FUNCTION
+				name	= "RPC_DISPATCH_FUNCTION["+j+"]";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				size	= ULONGLONG;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				vl			= getStringToLong(value, false);
+				analysis	= "";
+				analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+				if(vl!=0 && vl-imageBaseAddress>0) {
+					analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+				}
+				notes		= RPC_DISPATCH_FUNCTIONNotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord RPC_DISPATCH_FUNCTION_1				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> RPC_DISPATCH_FUNCTION_1Item	= new TreeItem<>(RPC_DISPATCH_FUNCTION_1);
+//				RPC_DISPATCH_FUNCTION_1Item.setExpanded(true);
+				RPC_DISPATCH_FUNCTIONItem.getChildren().add(RPC_DISPATCH_FUNCTION_1Item);
+			}
+		}
+	}
+
+	private void makeMidlServerInfo(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int dispatchTableCount) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		int pos2		= 0;
+		int pos3		= 0;
+		ArrayList<Integer> fmtStringOffsetTable	= null;
+
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//MIDL_SERVER_INFO
+			name		= "MIDL_SERVER_INFO";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0x40;
+			value		= "";
+			analysis	= "";
+			notes		= MIDL_SERVER_INFONotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord MIDL_SERVER_INFO					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> MIDL_SERVER_INFOItem 	= new TreeItem<>(MIDL_SERVER_INFO);
+//			MIDL_SERVER_INFOItem.setExpanded(true);
+			item.getChildren().add(MIDL_SERVER_INFOItem);
+
+
+			//0x00	PMIDL_STUB_DESC	pStubDesc
+			name	= "pStubDesc";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_pStubDescNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pStubDesc				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pStubDescItem	= new TreeItem<>(pStubDesc);
+//			pStubDescItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(pStubDescItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pos2>0 && pos2+0x98<=dataSize) {
+				//MIDL_STUB_DESC作成
+				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+			}
+
+
+			//0x08	const SERVER_ROUTINE *	DispatchTable
+			name	= "DispatchTable";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_DispatchTableNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord DispatchTable				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> DispatchTableItem	= new TreeItem<>(DispatchTable);
+//			DispatchTableItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(DispatchTableItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pos2>0 && pos2+ULONGLONG*dispatchTableCount<=dataSize) {
+				//SERVER_ROUTINE作成
+				makeServerRoutine(DispatchTableItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2, dispatchTableCount);
+			}
+
+
+			//0x10	PFORMAT_STRING	ProcString
+			name	= "ProcString";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_ProcStringNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord ProcString				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> ProcStringItem	= new TreeItem<>(ProcString);
+//			ProcStringItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(ProcStringItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+
+
+			//0x18	const unsigned short *	FmtStringOffset
+			name	= "FmtStringOffset";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_FmtStringOffsetNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord FmtStringOffset					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> FmtStringOffsetItem	= new TreeItem<>(FmtStringOffset);
+//			FmtStringOffsetItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(FmtStringOffsetItem);
+
+			pos3	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pos3>0 && pos3<dataSize) {
+				//FmtStringOffsetTable作成
+				fmtStringOffsetTable	= makeFmtStringOffsetTable(FmtStringOffsetItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos3, dispatchTableCount);
+			}
+
+			if(pos2>0 && pos2<dataSize && fmtStringOffsetTable!=null && pos>pos2) {
+				//MIDL_PROC_FORMAT_STRING作成
+				makeMidlProcFormatString(ProcStringItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2, dispatchTableCount, fmtStringOffsetTable, pos);
+			}
+
+
+			//0x20	 const STUB_THUNK *	ThunkTable
+			name	= "ThunkTable";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_ThunkTableNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord ThunkTable				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> ThunkTableItem	= new TreeItem<>(ThunkTable);
+//			ThunkTableItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(ThunkTableItem);
+
+
+			//0x28	 PRPC_SYNTAX_IDENTIFIER	pTransferSyntax
+			name	= "pTransferSyntax";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_pTransferSyntaxNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pTransferSyntax					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pTransferSyntaxItem	= new TreeItem<>(pTransferSyntax);
+//			pTransferSyntaxItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(pTransferSyntaxItem);
+
+
+			//0x30	 ULONG_PTR	nCount
+			name	= "nCount";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_nCountNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord nCount				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> nCountItem	= new TreeItem<>(nCount);
+//			nCountItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(nCountItem);
+
+
+			//0x38	 PMIDL_SYNTAX_INFO	pSyntaxInfo
+			name	= "pSyntaxInfo";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_SERVER_INFO_pSyntaxInfoNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pSyntaxInfo					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pSyntaxInfoItem	= new TreeItem<>(pSyntaxInfo);
+//			pSyntaxInfoItem.setExpanded(true);
+			MIDL_SERVER_INFOItem.getChildren().add(pSyntaxInfoItem);
+		}
+	}
+
+	private void makeMidlStubDesc(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		int pos2				= 0;
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//MIDL_STUB_DESC
+			name		= "MIDL_STUB_DESC";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0x40;
+			value		= "";
+			analysis	= "";
+			notes		= MIDL_STUB_DESCNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord MIDL_STUB_DESC					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> MIDL_STUB_DESCItem 	= new TreeItem<>(MIDL_STUB_DESC);
+//			MIDL_STUB_DESCItem.setExpanded(true);
+			item.getChildren().add(MIDL_STUB_DESCItem);
+
+
+			//0x00	void *	RpcInterfaceInformation
+			name	= "RpcInterfaceInformation";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_RpcInterfaceInformationNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord RpcInterfaceInformation					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> RpcInterfaceInformationItem	= new TreeItem<>(RpcInterfaceInformation);
+//			RpcInterfaceInformationItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(RpcInterfaceInformationItem);
+
+
+			//0x08	void *	pfnAllocate
+			name	= "pfnAllocate";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_pfnAllocateNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pfnAllocate					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pfnAllocateItem	= new TreeItem<>(pfnAllocate);
+//			pfnAllocateItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(pfnAllocateItem);
+
+
+			//0x10	void *	pfnFree
+			name	= "pfnFree";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_pfnFreeNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pfnFree					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pfnFreeItem	= new TreeItem<>(pfnFree);
+//			pfnFreeItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(pfnFreeItem);
+
+
+			//0x18	handle_t *	pAutoHandle, handle_t *	pPrimitiveHandle, PGENERIC_BINDING_INFO	pGenericBindingInfo
+			name	= "pAutoHandle_pPrimitiveHandle_pGenericBindingInfo";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_pAutoHandle_pPrimitiveHandle_pGenericBindingInfoNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pAutoHandle_pPrimitiveHandle_pGenericBindingInfo					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pAutoHandle_pPrimitiveHandle_pGenericBindingInfoItem	= new TreeItem<>(pAutoHandle_pPrimitiveHandle_pGenericBindingInfo);
+//			pAutoHandle_pPrimitiveHandle_pGenericBindingInfoItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(pAutoHandle_pPrimitiveHandle_pGenericBindingInfoItem);
+
+
+			//0x20	const NDR_RUNDOWN *	apfnNdrRundownRoutines
+			name	= "apfnNdrRundownRoutines";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_apfnNdrRundownRoutinesNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord apfnNdrRundownRoutines					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> apfnNdrRundownRoutinesItem	= new TreeItem<>(apfnNdrRundownRoutines);
+//			apfnNdrRundownRoutinesItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(apfnNdrRundownRoutinesItem);
+
+
+			//0x28	const GENERIC_BINDING_ROUTINE_PAIR *	aGenericBindingRoutinePairs
+			name	= "aGenericBindingRoutinePairs";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_aGenericBindingRoutinePairsNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord aGenericBindingRoutinePairs					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> aGenericBindingRoutinePairsItem	= new TreeItem<>(aGenericBindingRoutinePairs);
+//			aGenericBindingRoutinePairsItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(aGenericBindingRoutinePairsItem);
+
+
+			//0x30	const EXPR_EVAL *	apfnExprEval
+			name	= "apfnExprEval";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_apfnExprEvalNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord apfnExprEval					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> apfnExprEvalItem	= new TreeItem<>(apfnExprEval);
+//			apfnExprEvalItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(apfnExprEvalItem);
+
+
+			//0x38	const XMIT_ROUTINE_QUINTUPLE *	aXmitQuintuple
+			name	= "aXmitQuintuple";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_aXmitQuintupleNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord aXmitQuintuple					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> aXmitQuintupleItem	= new TreeItem<>(aXmitQuintuple);
+//			aXmitQuintupleItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(aXmitQuintupleItem);
+
+
+			//0x40	const  unsigned char *	pFormatTypes
+			name	= "pFormatTypes";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_pFormatTypesNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pFormatTypes					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pFormatTypesItem	= new TreeItem<>(pFormatTypes);
+//			pFormatTypesItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(pFormatTypesItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pos2>0 && pos2<dataSize) {
+				//MIDL_TYPE_FORMAT_STRING作成
+				makeMidlTypeFormatString(pFormatTypesItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+			}
+
+
+			//0x48	int	fCheckBounds
+			name	= "fCheckBounds";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			analysis	= "";
+			analysis	+= v;
+			notes		= MIDL_STUB_DESC_fCheckBoundsNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord fCheckBounds					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> fCheckBoundsItem	= new TreeItem<>(fCheckBounds);
+//			fCheckBoundsItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(fCheckBoundsItem);
+
+
+			//0x4c	unsigned long	Version
+			name	= "Version";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			analysis	= "";
+			analysis	+= "NDRVersion=0x"+String.format("%08X", v).toUpperCase();
+			notes		= MIDL_STUB_DESC_VersionNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Version					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> VersionItem	= new TreeItem<>(Version);
+//			VersionItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(VersionItem);
+
+
+			//0x50	MALLOC_FREE_STRUCT *	pMallocFreeStruct
+			name	= "pMallocFreeStruct";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_pMallocFreeStructNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pMallocFreeStruct					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pMallocFreeStructItem	= new TreeItem<>(pMallocFreeStruct);
+//			pMallocFreeStructItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(pMallocFreeStructItem);
+
+
+			//0x58	long	MIDLVersion
+			name	= "MIDLVersion";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= LONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			analysis	= "";
+			analysis	= "MIDLVersion="+data[offset+3]+"."+data[offset+2]+"."+getStringToInt(String.format("%02X", data[offset+1]).toUpperCase()+String.format("%02X", data[offset]).toUpperCase(), false);
+			notes		= MIDL_STUB_DESC_MIDLVersionNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord MIDLVersion					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> MIDLVersionItem	= new TreeItem<>(MIDLVersion);
+//			MIDLVersionItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(MIDLVersionItem);
+
+
+			//0x5c	int	Padding
+			name	= "Padding";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			analysis	= "";
+			analysis	+= v;
+			notes		= MIDL_STUB_DESC_PaddingNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Padding					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> PaddingItem	= new TreeItem<>(Padding);
+//			PaddingItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(PaddingItem);
+
+
+			//0x60	const COMM_FAULT_OFFSETS *	CommFaultOffsets
+			name	= "CommFaultOffsets";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_CommFaultOffsetsNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord CommFaultOffsets					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> CommFaultOffsetsItem	= new TreeItem<>(CommFaultOffsets);
+//			CommFaultOffsetsItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(CommFaultOffsetsItem);
+
+
+			//0x68	const USER_MARSHAL_ROUTINE_QUADRUPLE *	aUserMarshalQuadruple
+			name	= "aUserMarshalQuadruple";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_aUserMarshalQuadrupleNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord aUserMarshalQuadruple				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> aUserMarshalQuadrupleItem	= new TreeItem<>(aUserMarshalQuadruple);
+//			aUserMarshalQuadrupleItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(aUserMarshalQuadrupleItem);
+
+
+			//0x70	const NDR_NOTIFY_ROUTINE *	NotifyRoutineTable
+			name	= "NotifyRoutineTable";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_NotifyRoutineTableNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord NotifyRoutineTable				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> NotifyRoutineTableItem	= new TreeItem<>(NotifyRoutineTable);
+//			NotifyRoutineTableItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(NotifyRoutineTableItem);
+
+
+			//0x78	ULONGLONG	mFlags
+			name	= "mFlags";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			if((vl&0x00000001)!=0) {
+				analysis	+= "RPC_INTERFACE_HAS_PIPES(0x00000001)\n";
+			}
+			if((vl&0x02000000)!=0) {
+				analysis	+= "RPCFLG_HAS_MULTI_SYNTAXES(0x02000000)\n";
+			}
+			if((vl&0x04000000)!=0) {
+				analysis	+= "RPCFLG_HAS_CALLBACK(0x04000000)\n";
+			}
+			notes		= MIDL_STUB_DESC_mFlagsNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord mFlags				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> mFlagsItem	= new TreeItem<>(mFlags);
+//			mFlagsItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(mFlagsItem);
+
+
+			//0x80	const NDR_CS_ROUTINES *	CsRoutineTables
+			name	= "CsRoutineTables";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_CsRoutineTablesNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord CsRoutineTables				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> CsRoutineTablesItem	= new TreeItem<>(CsRoutineTables);
+//			CsRoutineTablesItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(CsRoutineTablesItem);
+
+
+			//0x88	void *	ProxyServerInfo
+			name	= "ProxyServerInfo";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_ProxyServerInfoNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord ProxyServerInfo					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> ProxyServerInfoItem	= new TreeItem<>(ProxyServerInfo);
+//			ProxyServerInfoItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(ProxyServerInfoItem);
+
+
+			//0x90	const NDR_EXPR_DESC *	pExprInfo
+			name	= "pExprInfo";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= ULONGLONG;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			vl			= getStringToLong(value, false);
+			analysis	= "";
+			analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+			if(vl!=0 && vl-imageBaseAddress>0) {
+				analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+			}
+			notes		= MIDL_STUB_DESC_pExprInfoNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord pExprInfo				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> pExprInfoItem	= new TreeItem<>(pExprInfo);
+//			pExprInfoItem.setExpanded(true);
+			MIDL_STUB_DESCItem.getChildren().add(pExprInfoItem);
+		}
+	}
+
+	private void makeServerRoutine(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int dispatchTableCount) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//SERVER_ROUTINE
+			name		= "SERVER_ROUTINE";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= ULONGLONG;
+			value		= "";
+			analysis	= "";
+			notes		= SERVER_ROUTINENotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord SERVER_ROUTINE				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> SERVER_ROUTINEItem 	= new TreeItem<>(SERVER_ROUTINE);
+//			SERVER_ROUTINEItem.setExpanded(true);
+			item.getChildren().add(SERVER_ROUTINEItem);
+
+			for(int j=0; j<dispatchTableCount; j++) {
+				//0xXX	__RPC_API * SERVER_ROUTINE
+				name	= "SERVER_ROUTINE["+j+"]";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				size	= ULONGLONG;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				vl			= getStringToLong(value, false);
+				analysis	= "";
+				analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+				if(vl!=0 && vl-imageBaseAddress>0) {
+					analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+				}
+				notes		= SERVER_ROUTINENotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord SERVER_ROUTINE_1					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> SERVER_ROUTINE_1Item	= new TreeItem<>(SERVER_ROUTINE_1);
+//				SERVER_ROUTINE_1Item.setExpanded(true);
+				SERVER_ROUTINEItem.getChildren().add(SERVER_ROUTINE_1Item);
+			}
+		}
+	}
+
+	private void makeMidlProcFormatString(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int dispatchTableCount, ArrayList<Integer> fmtStringOffsetTable, int MIDL_SERVER_INFO_pos) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			//MIDL_PROC_FORMAT_STRING
+			name		= "MIDL_PROC_FORMAT_STRING";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= MIDL_SERVER_INFO_pos - pos;
+			value		= "";
+			analysis	= "";
+			notes		= MIDL_PROC_FORMAT_STRINGNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord MIDL_PROC_FORMAT_STRING				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> MIDL_PROC_FORMAT_STRINGItem 	= new TreeItem<>(MIDL_PROC_FORMAT_STRING);
+//			MIDL_PROC_FORMAT_STRINGItem.setExpanded(true);
+			item.getChildren().add(MIDL_PROC_FORMAT_STRINGItem);
+
+
+			for(int j=0; j<dispatchTableCount; j++) {
+				//0xXX	variable MIDL_PROC_FORMAT_STRING
+				name	= "MIDL_PROC_FORMAT_STRING["+j+"]";
+				rawAddr	= startSectionRawAddr + pos + fmtStringOffsetTable.get(j);
+				raw		= rawAddr;
+				rva		= startSectionRVA + pos + fmtStringOffsetTable.get(j);
+				offset	= pos + fmtStringOffsetTable.get(j);
+				if(j<dispatchTableCount-1) {
+					size	= fmtStringOffsetTable.get(j+1) - fmtStringOffsetTable.get(j);
+				}else {
+					size	= MIDL_SERVER_INFO_pos - pos - fmtStringOffsetTable.get(j);
+				}
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				analysis	= "";
+				notes		= MIDL_PROC_FORMAT_STRINGNotes;
+				beforesize	= 0;
+
+				WinPE32TreeTableRecord MIDL_PROC_FORMAT_STRING_1				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> MIDL_PROC_FORMAT_STRING_1Item	= new TreeItem<>(MIDL_PROC_FORMAT_STRING_1);
+//				MIDL_PROC_FORMAT_STRING_1Item.setExpanded(true);
+				MIDL_PROC_FORMAT_STRINGItem.getChildren().add(MIDL_PROC_FORMAT_STRING_1Item);
+
+
+				//0xXX	short Pad
+				name	= "Pad";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				size	= BYTE;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				analysis	= "";
+				notes		= MIDL_PROC_FORMAT_STRING_PadNotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord Pad					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> PadItem	= new TreeItem<>(Pad);
+//				PadItem.setExpanded(true);
+				MIDL_PROC_FORMAT_STRING_1Item.getChildren().add(PadItem);
+
+
+				//0xXX	unsigned char Format[PROC_FORMAT_STRING_SIZE]
+				name	= "Format["+ fmtStringOffsetTable.get(j) +"]";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				if(j<dispatchTableCount-1) {
+					size	= fmtStringOffsetTable.get(j+1) - fmtStringOffsetTable.get(j) - beforesize;
+				}else {
+					size	= MIDL_SERVER_INFO_pos - pos - fmtStringOffsetTable.get(j) - beforesize;
+				}
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				analysis	= "";
+				analysis	+= "format_string_offset="+fmtStringOffsetTable.get(j)+"\n";
+				analysis	+= "variable size";
+				notes		= MIDL_PROC_FORMAT_STRING_FormatNotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord Format				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> FormatItem	= new TreeItem<>(Format);
+//				FormatItem.setExpanded(true);
+				MIDL_PROC_FORMAT_STRING_1Item.getChildren().add(FormatItem);
+
+			}
+		}
+	}
+
+	private ArrayList<Integer> makeFmtStringOffsetTable(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int dispatchTableCount) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		ArrayList<Integer> fmtStringOffsetTable = new ArrayList<>();
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			//FmtStringOffsetTable
+			name		= "FmtStringOffsetTable";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= USHORT*dispatchTableCount;
+			value		= "";
+			analysis	= "";
+			notes		= FmtStringOffsetTableNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord FmtStringOffsetTable				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> FmtStringOffsetTableItem 	= new TreeItem<>(FmtStringOffsetTable);
+//			FmtStringOffsetTableItem.setExpanded(true);
+			item.getChildren().add(FmtStringOffsetTableItem);
+
+			for(int j=0; j<dispatchTableCount; j++) {
+				//0xXX	unsigned short FmtStringOffsetTable
+				name	= "FmtStringOffsetTable["+j+"]";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				size	= USHORT;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				v			= getStringToInt(value, false);
+				fmtStringOffsetTable.add(v);
+				analysis	= "";
+				analysis	+= v;
+				notes		= FmtStringOffsetTableNotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord FmtStringOffsetTable_1					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> FmtStringOffsetTable_1Item	= new TreeItem<>(FmtStringOffsetTable_1);
+//				FmtStringOffsetTable_1Item.setExpanded(true);
+				FmtStringOffsetTableItem.getChildren().add(FmtStringOffsetTable_1Item);
+			}
+		}
+
+		return fmtStringOffsetTable;
+	}
+
+	private void makeMidlTypeFormatString(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+
+
+		if(magicNumber.equals("010B")) {	//PE32
+
+
+		}else if(magicNumber.equals("020B")){	//PE32+
+			//MIDL_TYPE_FORMAT_STRING
+			name		= "MIDL_TYPE_FORMAT_STRING";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= BYTE;
+			value		= "";
+			analysis	= "";
+			notes		= MIDL_TYPE_FORMAT_STRINGNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord MIDL_TYPE_FORMAT_STRING					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> MIDL_TYPE_FORMAT_STRINGItem 	= new TreeItem<>(MIDL_TYPE_FORMAT_STRING);
+//			MIDL_TYPE_FORMAT_STRINGItem.setExpanded(true);
+			item.getChildren().add(MIDL_TYPE_FORMAT_STRINGItem);
+
+
+			//0xXX	short Pad
+			name	= "Pad";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= BYTE;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			notes		= MIDL_TYPE_FORMAT_STRING_PadNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Pad					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> PadItem	= new TreeItem<>(Pad);
+//			PadItem.setExpanded(true);
+			MIDL_TYPE_FORMAT_STRINGItem.getChildren().add(PadItem);
+
+
+			//0xXX	unsigned char Format[0]
+			name	= "Format[0]";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= BYTE;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			analysis	= "";
+			analysis	+= "format_string_offset=0"+"\n";
+			analysis	+= "variable size";
+			notes		= MIDL_TYPE_FORMAT_STRING_FormatNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Format				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> FormatItem	= new TreeItem<>(Format);
+//			FormatItem.setExpanded(true);
+			MIDL_TYPE_FORMAT_STRINGItem.getChildren().add(FormatItem);
+		}
 	}
 
 	private void makeImageExportDirectory(TreeItem<WinPE32TreeTableRecord> item){
@@ -14651,7 +16668,7 @@ public class ApplicationController implements Initializable {
 
 						//DELAY_IMPORT_NAME_TABLE作成
 						if(!value.equals("00000000")){
-							makeDelayImportNameTable(pINTItem, value, String.format("%08X", v).toUpperCase());
+							makeDelayImportNameTable(pINTItem, value, strTmp);
 						}
 
 						strTmp	= "";
