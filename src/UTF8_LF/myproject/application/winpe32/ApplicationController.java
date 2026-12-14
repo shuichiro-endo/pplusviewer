@@ -541,7 +541,7 @@ public class ApplicationController implements Initializable {
 	private String MIDL_TYPE_FORMAT_STRING_PadNotes					= "";
 	private String MIDL_TYPE_FORMAT_STRING_FormatNotes				= "";
 
-	//MIDL_SYNTAX_INFONotes notes
+	//MIDL_SYNTAX_INFO notes
 	private String MIDL_SYNTAX_INFONotes							= "";
 	private String MIDL_SYNTAX_INFO_PaddingNotes					= "";
 	private String MIDL_SYNTAX_INFO_TransferSyntaxNotes				= "";
@@ -6897,6 +6897,7 @@ public class ApplicationController implements Initializable {
 			notes		= IMAGE_SECTION_HEADERVirtualSizeNotes;
 			beforesize	= size;
 			sectionVirtualSize	= v;
+			section.setStrVirtualSize(value);
 			section.setVirtualSize(v);
 
 			WinPE32TreeTableRecord VirtualSize					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
@@ -6943,6 +6944,7 @@ public class ApplicationController implements Initializable {
 			notes		= IMAGE_SECTION_HEADERSizeOfRawDataNotes;
 			beforesize	= size;
 			sectionSizeOfRawData	= v;
+			section.setStrRawSize(value);
 			section.setRawSize(v);
 
 			WinPE32TreeTableRecord SizeOfRawData				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
@@ -7172,6 +7174,7 @@ public class ApplicationController implements Initializable {
 			}
 			notes		= IMAGE_SECTION_HEADERCharacteristicsNotes;
 			beforesize	= size;
+			section.setCharacteristics(characteristics);
 
 			WinPE32TreeTableRecord Characteristics					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
 			TreeItem<WinPE32TreeTableRecord> CharacteristicsItem	= new TreeItem<>(Characteristics);
@@ -7184,7 +7187,8 @@ public class ApplicationController implements Initializable {
 
 			//SectionData作成
 			if(sectionSizeOfRawData != 0 && !sectionPointerToRawData.equals("00000000")) {
-				makeSectionData(root, sectionName, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, sectionPointerToRelocations, sectionPointerToLinenumbers, sectionNumberOfRelocations, sectionNumberOfLinenumbers, characteristics);
+				TreeItem<WinPE32TreeTableRecord> sectionDataItem	= makeSectionData(root, sectionName, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, sectionPointerToRelocations, sectionPointerToLinenumbers, sectionNumberOfRelocations, sectionNumberOfLinenumbers, characteristics);
+				section.setSectionDataItem(sectionDataItem);
 			}
 		}
 
@@ -7223,23 +7227,12 @@ public class ApplicationController implements Initializable {
 //		System.out.println("remainingDataRawAddr="+remainingDataRawAddr);
 //		System.out.println("reaminingDataRawSize="+reaminingDataRawSize);
 
+
+		//RPC_CLIENT_INTERFACE, RPC_SERVER_INTERFACE
+		makeRpcClientInterfaceAndRpcServerInterface();
 	}
 
-	private boolean matchGuid(byte[] data, int pos, byte[] guid) {
-		if(data == null || guid == null || pos < 0 || pos > data.length-guid.length) {
-			return false;
-		}
-
-		for(int i=0; i<guid.length; i++) {
-			if(data[pos+i] != guid[i]) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	private void makeSectionData(TreeItem<WinPE32TreeTableRecord> root, String sectionName, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, String sectionPointerToRelocations, String sectionPointerToLinenumbers, int sectionNumberOfRelocations, int sectionNumberOfLinenumbers, int characteristics) {
+	private TreeItem<WinPE32TreeTableRecord> makeSectionData(TreeItem<WinPE32TreeTableRecord> root, String sectionName, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, String sectionPointerToRelocations, String sectionPointerToLinenumbers, int sectionNumberOfRelocations, int sectionNumberOfLinenumbers, int characteristics) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -7280,56 +7273,105 @@ public class ApplicationController implements Initializable {
 //		SECTION_DATAItem.setExpanded(true);
 		root.getChildren().add(SECTION_DATAItem);
 
-		sectionName = sectionName.replaceAll("\\x00", "");
+		return SECTION_DATAItem;
+	}
 
-		if((characteristics&0x40000000)>0 && sectionName.equals(".rdata")) {	// IMAGE_SCN_MEM_READ(0x40000000) and .rdata
-			//データ取得
-			data	= getBintableBytes(rawAddr, dataSize);
-			int pos	= 0;
+	private void makeRpcClientInterfaceAndRpcServerInterface() {
 
-			if(magicNumber.equals("010B")) {	//PE32
+		Section section				= null;
+		String sectionName			= "";
+		String strVirtualAddress	= "";
+		String strVirtualSize		= "";
+		String strRawAddress		= "";
+		String strRawSize			= "";
+		int virtualAddress			= 0;
+		int virtualSize				= 0;
+		int rawAddress				= 0;
+		int rawSize					= 0;
+		int characteristics 		= 0;
+		TreeItem<WinPE32TreeTableRecord> sectionDataItem	= null;
 
-			}else if(magicNumber.equals("020B")){	//PE32+
-				// DCE_TransferSyntax 8A885D04-1CEB-11C9-9FE8-08002B104860
-				byte[] guid1 = {(byte)0x04, (byte)0x5D, (byte)0x88, (byte)0x8A, (byte)0xEB, (byte)0x1C, (byte)0xC9, (byte)0x11, (byte)0x9F, (byte)0xE8, (byte)0x08, (byte)0x00, (byte)0x2B, (byte)0x10, (byte)0x48, (byte)0x60};
 
-				// NDR64_TransferSyntax 71710533-BEBA-4937-8319-B5DBEF9CCC36
-				byte[] guid2 = {(byte)0x33, (byte)0x05, (byte)0x71, (byte)0x71, (byte)0xBA, (byte)0xBE, (byte)0x37, (byte)0x49, (byte)0x83, (byte)0x19, (byte)0xB5, (byte)0xDB, (byte)0xEF, (byte)0x9C, (byte)0xCC, (byte)0x36};
+		for(int k=0; k<sectionList.size(); k++) {
+			section	= sectionList.get(k);
 
-				// RPC_CLIENT_INTERFACE, RPC_SERVER_INTERFACE構造体を探す
-				for(int i=0; i<dataSize && (i+16)<dataSize; i+=8){
-					if(!matchGuid(data, i, guid1)) {
-						if(!matchGuid(data, i, guid2)){
+			sectionName			= section.getName();
+			strVirtualAddress	= section.getStrVirtualAddress();
+			strVirtualSize		= section.getStrVirtualSize();
+			strRawAddress		= section.getStrRawAddress();
+			strRawSize			= section.getStrRawSize();
+			virtualAddress		= section.getVirtualAddress();
+			virtualSize			= section.getVirtualSize();
+			rawAddress			= section.getRawAddress();
+			rawSize				= section.getRawSize();
+			characteristics 	= section.getCharacteristics();
+			sectionDataItem		= section.getSectionDataItem();
+
+			sectionName = sectionName.replaceAll("\\x00", "");
+
+			if((characteristics&0x40000000)>0 && sectionName.equals(".rdata")) {	// IMAGE_SCN_MEM_READ(0x40000000) and .rdata
+				//データ取得
+				byte[] data	= getBintableBytes(rawAddress, rawSize);
+				int pos		= 0;
+
+				if(magicNumber.equals("010B")) {	//PE32
+
+				}else if(magicNumber.equals("020B")){	//PE32+
+					// DCE_TransferSyntax 8A885D04-1CEB-11C9-9FE8-08002B104860
+					byte[] guid1 = {(byte)0x04, (byte)0x5D, (byte)0x88, (byte)0x8A, (byte)0xEB, (byte)0x1C, (byte)0xC9, (byte)0x11, (byte)0x9F, (byte)0xE8, (byte)0x08, (byte)0x00, (byte)0x2B, (byte)0x10, (byte)0x48, (byte)0x60};
+
+					// NDR64_TransferSyntax 71710533-BEBA-4937-8319-B5DBEF9CCC36
+					byte[] guid2 = {(byte)0x33, (byte)0x05, (byte)0x71, (byte)0x71, (byte)0xBA, (byte)0xBE, (byte)0x37, (byte)0x49, (byte)0x83, (byte)0x19, (byte)0xB5, (byte)0xDB, (byte)0xEF, (byte)0x9C, (byte)0xCC, (byte)0x36};
+
+					// RPC_CLIENT_INTERFACE, RPC_SERVER_INTERFACE構造体を探す
+					for(int i=0; i<rawSize && (i+16)<rawSize; i+=8){
+						if(!matchGuid(data, i, guid1)) {
+							if(!matchGuid(data, i, guid2)){
+								continue;
+							}
+						}
+
+						if(i < 24) {
 							continue;
 						}
-					}
 
-					if(i < 24) {
-						continue;
-					}
+						if(data[i-24] != 0x60) {	// RPC_CLIENT_INTERFACE, RPC_SERVER_INTERFACE unsigned int Length = 0x60 (64bit)
+							continue;
+						}
 
-					if(data[i-24] != 0x60) {	// RPC_CLIENT_INTERFACE unsigned int Length = 0x60 (64bit)
-						continue;
-					}
+						pos = i-24;
 
-					pos = i-24;
+						String value	= "";
+						for(int j=i+20+4+8-1; j>=i+20+4; j--){
+							value	+= String.format("%02X", data[j]).toUpperCase();
+						}
+						long ptr		= getStringToLong(value, false);
 
-					value	= "";
-					for(int j=i+20+4+8-1; j>=i+20+4; j--){
-						value	+= String.format("%02X", data[j]).toUpperCase();
-					}
-					long ptr		= getStringToLong(value, false);
-
-					if(ptr == 0) {	// RPC_CLIENT_INTERFACE PRPC_DISPATCH_TABLE DispatchTable
-						//RPC_CLIENT_INTERFACE作成
-						makeRpcClientInterface(SECTION_DATAItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos);
-					}else {	// RPC_SERVER_INTERFACE PRPC_DISPATCH_TABLE DispatchTable
-						//RPC_SERVER_INTERFACE作成
-						makeRpcServerInterface(SECTION_DATAItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos);
+						if(ptr == 0) {	// RPC_CLIENT_INTERFACE PRPC_DISPATCH_TABLE DispatchTable
+							//RPC_CLIENT_INTERFACE作成
+							makeRpcClientInterface(sectionDataItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos);
+						}else {	// RPC_SERVER_INTERFACE PRPC_DISPATCH_TABLE DispatchTable
+							//RPC_SERVER_INTERFACE作成
+							makeRpcServerInterface(sectionDataItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos);
+						}
 					}
 				}
 			}
 		}
+	}
+
+	private boolean matchGuid(byte[] data, int pos, byte[] guid) {
+		if(data == null || guid == null || pos < 0 || pos > data.length-guid.length) {
+			return false;
+		}
+
+		for(int i=0; i<guid.length; i++) {
+			if(data[pos+i] != guid[i]) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	private String getBytesToGuidString(byte[] data, int pos) {

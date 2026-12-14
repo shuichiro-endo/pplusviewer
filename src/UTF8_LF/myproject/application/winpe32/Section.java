@@ -3,27 +3,37 @@ package myproject.application.winpe32;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
+import javafx.scene.control.TreeItem;
+import myproject.application.winpe32.WinPE32TreeTableRecord;
+
 public class Section {
 
 	String name;
 	String strRawAddress;
 	int rawAddress;
+	String strRawSize;
 	int	rawSize;
 	String strVirtualAddress;
 	int virtualAddress;
+	String strVirtualSize;
 	int virtualSize;
+	int characteristics;
 	int diff;
+	TreeItem<WinPE32TreeTableRecord> sectionDataItem;
 
 	public Section(String name) {
 		this.name				= name;
 		this.strRawAddress		= "";
 		this.rawAddress			= 0;
+		this.strRawSize			= "";
 		this.rawSize			= 0;
 		this.strVirtualAddress	= "";
 		this.virtualAddress		= 0;
+		this.strVirtualSize		= "";
 		this.virtualSize		= 0;
+		this.characteristics	= 0;
 		this.diff				= 0;
-
+		this.sectionDataItem	= null;
 	}
 
 	protected byte[] parseHexBinary(String s){
@@ -111,6 +121,14 @@ public class Section {
 		this.rawAddress = rawAddress;
 	}
 
+	public String getStrRawSize() {
+		return strRawSize;
+	}
+
+	public void setStrRawSize(String strRawSize) {
+		this.strRawSize = strRawSize;
+	}
+
 	public int getRawSize() {
 		return rawSize;
 	}
@@ -136,6 +154,14 @@ public class Section {
 		this.virtualAddress = virtualAddress;
 	}
 
+	public String getStrVirtualSize() {
+		return strVirtualSize;
+	}
+
+	public void setStrVirtualSize(String strVirtualSize) {
+		this.strVirtualSize = strVirtualSize;
+	}
+
 	public int getVirtualSize() {
 		return virtualSize;
 	}
@@ -144,11 +170,27 @@ public class Section {
 		this.virtualSize = virtualSize;
 	}
 
+	public int getCharacteristics() {
+		return characteristics;
+	}
+
+	public void setCharacteristics(int characteristics) {
+		this.characteristics = characteristics;
+	}
+
 	public int getDiff() {
 		return diff;
 	}
 
 	public void setDiff() {
 		this.diff = virtualAddress-rawAddress;
+	}
+
+	public TreeItem<WinPE32TreeTableRecord> getSectionDataItem() {
+		return sectionDataItem;
+	}
+
+	public void setSectionDataItem(TreeItem<WinPE32TreeTableRecord> sectionDataItem) {
+		this.sectionDataItem = sectionDataItem;
 	}
 }
