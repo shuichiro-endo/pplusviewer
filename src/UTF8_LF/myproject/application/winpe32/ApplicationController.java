@@ -8467,7 +8467,7 @@ public class ApplicationController implements Initializable {
 		int pStubDescPos	= 0;
 		int ProcFormatStringPos	= 0;
 		ArrayList<Integer> procedureFormatStringOffsetTable	= null;
-		ArrayList<Integer> typeFormatStringOffsetTable = new ArrayList<>(new TreeSet<>());
+		ArrayList<Integer> typeFormatStringOffsetTable = new ArrayList<>();
 		typeFormatStringOffsetTable.add(0);
 		typeFormatStringOffsetTable.add(2);
 		String tmpStr	= "";
@@ -8726,7 +8726,7 @@ public class ApplicationController implements Initializable {
 		int pStubDescPos	= 0;
 		int ProcStringPos	= 0;
 		ArrayList<Integer> procedureFormatStringOffsetTable	= null;
-		ArrayList<Integer> typeFormatStringOffsetTable = new ArrayList<>(new TreeSet<>());
+		ArrayList<Integer> typeFormatStringOffsetTable = new ArrayList<>();
 		typeFormatStringOffsetTable.add(0);
 		typeFormatStringOffsetTable.add(2);
 		String tmpStr	= "";
@@ -9716,6 +9716,7 @@ public class ApplicationController implements Initializable {
 		//保存用
 		int ret			= 0;
 		int sizeCount	= 0;
+		ArrayList<Integer> procOffsetTable	= new ArrayList<>(new TreeSet<>(procedureFormatStringOffsetTable));
 
 		if(magicNumber.equals("010B")) {	//PE32
 
@@ -9739,17 +9740,15 @@ public class ApplicationController implements Initializable {
 			item.getChildren().add(MIDL_PROC_FORMAT_STRINGItem);
 
 
-			Collections.sort(procedureFormatStringOffsetTable);
-
 			for(int j=0; j<dispatchTableCount; j++) {
 				//0xXX	variable MIDL_PROC_FORMAT_STRING
 				name	= "MIDL_PROC_FORMAT_STRING["+j+"]";
-				rawAddr	= startSectionRawAddr + pos + procedureFormatStringOffsetTable.get(j);
+				rawAddr	= startSectionRawAddr + pos + procOffsetTable.get(j);
 				raw		= rawAddr;
-				rva		= startSectionRVA + pos + procedureFormatStringOffsetTable.get(j);
-				offset	= pos + procedureFormatStringOffsetTable.get(j);
+				rva		= startSectionRVA + pos + procOffsetTable.get(j);
+				offset	= pos + procOffsetTable.get(j);
 				if(j<dispatchTableCount-1) {
-					size	= procedureFormatStringOffsetTable.get(j+1) - procedureFormatStringOffsetTable.get(j);
+					size	= procOffsetTable.get(j+1) - procOffsetTable.get(j);
 				}else {
 					size	= BYTE;
 				}
@@ -9768,13 +9767,13 @@ public class ApplicationController implements Initializable {
 
 
 				//0xXX	unsigned char Format[PROC_FORMAT_STRING_SIZE]
-				name	= "Format["+ procedureFormatStringOffsetTable.get(j) +"]";
+				name	= "Format["+ procOffsetTable.get(j) +"]";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
 				rva		+= beforesize;
 				offset	+= beforesize;
 				if(j<dispatchTableCount-1) {
-					size	= procedureFormatStringOffsetTable.get(j+1) - procedureFormatStringOffsetTable.get(j);
+					size	= procOffsetTable.get(j+1) - procOffsetTable.get(j);
 				}else {
 					size	= BYTE;
 				}
@@ -9783,7 +9782,7 @@ public class ApplicationController implements Initializable {
 					value	+= String.format("%02X", data[i]).toUpperCase();
 				}
 				analysis	= "";
-				analysis	+= "format_string_offset="+procedureFormatStringOffsetTable.get(j)+"\n";
+				analysis	+= "format_string_offset="+procOffsetTable.get(j)+"\n";
 				notes		= MIDL_PROC_FORMAT_STRING_FormatNotes;
 
 				WinPE32TreeTableRecord Format				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
@@ -9877,9 +9876,9 @@ public class ApplicationController implements Initializable {
 					analysis	+= " =>FC_BIND_PRIMITIVE(0x32)\n";
 				}else if(handle_type==0x33) {	//FC_AUTO_HANDLE
 					analysis	+= " =>FC_AUTO_HANDLE(0x33)\n";
-				}else if(handle_type==0x34) {
+				}else if(handle_type==0x34) {	//FC_CALLBACK_HANDLE
 					analysis	+= " =>FC_CALLBACK_HANDLE(0x34)\n";
-				}else if(handle_type==0x0) {
+				}else if(handle_type==0x0) {	//explicit handle
 					analysis	+= " =>explicit handle(0x0)\n";
 				}else {
 					analysis	+= " =>unknown\n";
@@ -10457,7 +10456,7 @@ public class ApplicationController implements Initializable {
 		String notes	= "";
 
 		//保存用
-		ArrayList<Integer> fmtStringOffsetTable = new ArrayList<>(new TreeSet<>());
+		ArrayList<Integer> fmtStringOffsetTable = new ArrayList<>();
 
 		if(magicNumber.equals("010B")) {	//PE32
 
@@ -10534,7 +10533,8 @@ public class ApplicationController implements Initializable {
 
 
 		//保存用
-		int offsetTableCount	= typeFormatStringOffsetTable.size();
+		ArrayList<Integer> typeOffsetTable	= new ArrayList<>(new TreeSet<>(typeFormatStringOffsetTable));
+		int typeOffsetTableCount			= typeOffsetTable.size();
 		int ret			= 0;
 		int sizeCount	= 0;
 
@@ -10562,15 +10562,15 @@ public class ApplicationController implements Initializable {
 
 			Collections.sort(typeFormatStringOffsetTable);
 
-			for(int j=0; j<offsetTableCount; j++) {
+			for(int j=0; j<typeOffsetTableCount; j++) {
 				//0xXX	variable MIDL_TYPE_FORMAT_STRING
 				name	= "MIDL_TYPE_FORMAT_STRING["+j+"]";
-				rawAddr	= startSectionRawAddr + pos + typeFormatStringOffsetTable.get(j);
+				rawAddr	= startSectionRawAddr + pos + typeOffsetTable.get(j);
 				raw		= rawAddr;
-				rva		= startSectionRVA + pos + typeFormatStringOffsetTable.get(j);
-				offset	= pos + typeFormatStringOffsetTable.get(j);
-				if(j<offsetTableCount-1) {
-					size	= typeFormatStringOffsetTable.get(j+1) - typeFormatStringOffsetTable.get(j);
+				rva		= startSectionRVA + pos + typeOffsetTable.get(j);
+				offset	= pos + typeOffsetTable.get(j);
+				if(j<typeOffsetTableCount-1) {
+					size	= typeOffsetTable.get(j+1) - typeOffsetTable.get(j);
 				}else {
 					size	= BYTE;
 				}
@@ -10589,13 +10589,13 @@ public class ApplicationController implements Initializable {
 
 
 				//0xXX	unsigned char Format[TYPE_FORMAT_STRING_SIZE]
-				name	= "Format["+ typeFormatStringOffsetTable.get(j) +"]";
+				name	= "Format["+ typeOffsetTable.get(j) +"]";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
 				rva		+= beforesize;
 				offset	+= beforesize;
-				if(j<offsetTableCount-1) {
-					size	= typeFormatStringOffsetTable.get(j+1) - typeFormatStringOffsetTable.get(j);
+				if(j<typeOffsetTableCount-1) {
+					size	= typeOffsetTable.get(j+1) - typeOffsetTable.get(j);
 				}else {
 					size	= BYTE;
 				}
@@ -10604,7 +10604,7 @@ public class ApplicationController implements Initializable {
 					value	+= String.format("%02X", data[i]).toUpperCase();
 				}
 				analysis	= "";
-				analysis	+= "format_string_offset="+typeFormatStringOffsetTable.get(j)+"\n";
+				analysis	+= "format_string_offset="+typeOffsetTable.get(j)+"\n";
 				notes		= MIDL_TYPE_FORMAT_STRING_FormatNotes;
 
 				WinPE32TreeTableRecord Format				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
@@ -10615,27 +10615,422 @@ public class ApplicationController implements Initializable {
 				//TypeFormatStringを分析する
 				ret	= analyzeTypeFormatString(Format, data, dataSize, offset, transferSyntaxFlag);
 
-				if(size==BYTE) {
-					//size更新
-					Format.setSize(String.format("%08X", ret).toUpperCase());
-					MIDL_TYPE_FORMAT_STRING_1.setSize(String.format("%08X", ret).toUpperCase());
-					sizeCount	+= ret;
+				//size更新
+				Format.setSize(String.format("%08X", ret).toUpperCase());
+				MIDL_TYPE_FORMAT_STRING_1.setSize(String.format("%08X", ret).toUpperCase());
+				sizeCount	+= ret;
 
-					//value更新
-					value	= "";
-					for(int i=offset+ret-1; i>=offset; i--){
-						value	+= String.format("%02X", data[i]).toUpperCase();
-					}
-					Format.setValue(value);
-					MIDL_TYPE_FORMAT_STRING_1.setValue(value);
-				}else {
-					sizeCount	+= size;
+				//value更新
+				value	= "";
+				for(int i=offset+ret-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
 				}
+				Format.setValue(value);
+				MIDL_TYPE_FORMAT_STRING_1.setValue(value);
 			}
 
 			//size更新
 			MIDL_TYPE_FORMAT_STRING.setSize(String.format("%08X", sizeCount).toUpperCase());
 		}
+	}
+
+	private String matchNdrType(byte type) {
+		String result	= "";
+
+		if(type==0x0) {	//FC_ZERO
+			result	+= "FC_ZERO(0x0)";
+		}else if(type==0x1) {	//FC_BYTE
+			result	+= "FC_BYTE(0x1)";
+		}else if(type==0x2) {	//FC_CHAR
+			result	+= "FC_CHAR(0x2)";
+		}else if(type==0x3) {	//FC_SMALL
+			result	+= "FC_SMALL(0x3)";
+		}else if(type==0x4) {	//FC_USMALL
+			result	+= "FC_USMALL(0x4)";
+		}else if(type==0x5) {	//FC_WCHAR
+			result	+= "FC_WCHAR(0x5)";
+		}else if(type==0x6) {	//FC_SHORT
+			result	+= "FC_SHORT(0x6)";
+		}else if(type==0x7) {	//FC_USHORT
+			result	+= "FC_USHORT(0x7)";
+		}else if(type==0x8) {	//FC_LONG
+			result	+= "FC_LONG(0x8)";
+		}else if(type==0x9) {	//FC_ULONG
+			result	+= "FC_ULONG(0x9)";
+		}else if(type==0xa) {	//FC_FLOAT
+			result	+= "FC_FLOAT(0xa)";
+		}else if(type==0xb) {	//FC_HYPER
+			result	+= "FC_HYPER(0xb)";
+		}else if(type==0xc) {	//FC_DOUBLE
+			result	+= "FC_DOUBLE(0xc)";
+		}else if(type==0xd) {	//FC_ENUM16
+			result	+= "FC_ENUM16(0xd)";
+		}else if(type==0xe) {	//FC_ENUM32
+			result	+= "FC_ENUM32(0xe)";
+		}else if(type==0x10) {	//FC_ERROR_STATUS_T
+			result	+= "FC_ERROR_STATUS_T(0x10)";
+		}else if(type==0x11) {	//FC_RP
+			result	+= "FC_RP(0x11)";
+		}else if(type==0x12) {	//FC_UP
+			result	+= "FC_UP(0x12)";
+		}else if(type==0x13) {	//FC_OP
+			result	+= "FC_OP(0x13)";
+		}else if(type==0x14) {	//FC_FP
+			result	+= "FC_FP(0x14)";
+		}else if(type==0x15) {	//FC_STRUCT
+			result	+= "FC_STRUCT(0x15)";
+		}else if(type==0x16) {	//FC_PSTRUCT
+			result	+= "FC_PSTRUCT(0x16)";
+		}else if(type==0x17) {	//FC_CSTRUCT
+			result	+= "FC_CSTRUCT(0x17)";
+		}else if(type==0x18) {	//FC_CPSTRUCT
+			result	+= "FC_CPSTRUCT(0x18)";
+		}else if(type==0x19) {	//FC_CVSTRUCT
+			result	+= "FC_CVSTRUCT(0x19)";
+		}else if(type==0x1a) {	//FC_BOGUS_STRUCT
+			result	+= "FC_BOGUS_STRUCT(0x1a)";
+		}else if(type==0x1b) {	//FC_CARRAY
+			result	+= "FC_CARRAY(0x1b)";
+		}else if(type==0x1c) {	//FC_CVARRAY
+			result	+= "FC_CVARRAY(0x1c)";
+		}else if(type==0x1d) {	//FC_SMFARRAY
+			result	+= "FC_SMFARRAY(0x1d)";
+		}else if(type==0x1e) {	//FC_LGFARRAY
+			result	+= "FC_LGFARRAY(0x1e)";
+		}else if(type==0x1f) {	//FC_SMVARRAY
+			result	+= "FC_SMVARRAY(0x1f)";
+		}else if(type==0x20) {	//FC_LGVARRAY
+			result	+= "FC_LGVARRAY(0x20)";
+		}else if(type==0x21) {	//FC_BOGUS_ARRAY
+			result	+= "FC_BOGUS_ARRAY(0x21)";
+		}else if(type==0x22) {	//FC_C_CSTRING
+			result	+= "FC_C_CSTRING(0x22)";
+		}else if(type==0x23) {	//FC_C_BSTRING
+			result	+= "FC_C_BSTRING(0x23)";
+		}else if(type==0x24) {	//FC_C_SSTRING
+			result	+= "FC_C_SSTRING(0x24)";
+		}else if(type==0x25) {	//FC_C_WSTRING
+			result	+= "FC_C_WSTRING(0x25)";
+		}else if(type==0x26) {	//FC_CSTRING
+			result	+= "FC_CSTRING(0x26)";
+		}else if(type==0x27) {	//FC_BSTRING
+			result	+= "FC_BSTRING(0x27)";
+		}else if(type==0x28) {	//FC_SSTRING
+			result	+= "FC_SSTRING(0x28)";
+		}else if(type==0x29) {	//FC_WSTRING
+			result	+= "FC_WSTRING(0x29)";
+		}else if(type==0x2a) {	//FC_ENCAPSULATED_UNION
+			result	+= "FC_ENCAPSULATED_UNION(0x2a)";
+		}else if(type==0x2b) {	//FC_NON_ENCAPSULATED_UNION
+			result	+= "FC_NON_ENCAPSULATED_UNION(0x2b)";
+		}else if(type==0x2c) {	//FC_BYTE_COUNT_POINTER
+			result	+= "FC_BYTE_COUNT_POINTER(0x2c)";
+		}else if(type==0x2d) {	//FC_TRANSMIT_AS
+			result	+= "FC_TRANSMIT_AS(0x2d)";
+		}else if(type==0x2e) {	//FC_REPRESENT_AS
+			result	+= "FC_REPRESENT_AS(0x2e)";
+		}else if(type==0x2f) {	//FC_IP
+			result	+= "FC_IP(0x2f)";
+		}else if(type==0x30) {	//FC_BIND_CONTEXT
+			result	+= "FC_BIND_CONTEXT(0x30)";
+		}else if(type==0x31) {	//FC_BIND_GENERIC
+			result	+= "FC_BIND_GENERIC(0x31)";
+		}else if(type==0x32) {	//FC_BIND_PRIMITIVE
+			result	+= "FC_BIND_PRIMITIVE(0x32)";
+		}else if(type==0x33) {	//FC_AUTO_HANDLE
+			result	+= "FC_AUTO_HANDLE(0x33)";
+		}else if(type==0x34) {	//FC_CALLBACK_HANDLE
+			result	+= "FC_CALLBACK_HANDLE(0x34)";
+		}else if(type==0x35) {	//FC_UNUSED1
+			result	+= "FC_UNUSED1(0x35)";
+		}else if(type==0x36) {	//FC_POINTER
+			result	+= "FC_POINTER(0x36)";
+		}else if(type==0x37) {	//FC_ALIGNM2
+			result	+= "FC_ALIGNM2(0x37)";
+		}else if(type==0x38) {	//FC_ALIGNM4
+			result	+= "FC_ALIGNM4(0x38)";
+		}else if(type==0x39) {	//FC_ALIGNM8
+			result	+= "FC_ALIGNM8(0x39)";
+		}else if(type==0x3a) {	//FC_UNUSED2
+			result	+= "FC_UNUSED2(0x3a)";
+		}else if(type==0x3b) {	//FC_UNUSED3
+			result	+= "FC_UNUSED3(0x3b)";
+		}else if(type==0x3c) {	//FC_UNUSED4
+			result	+= "FC_UNUSED4(0x3c)";
+		}else if(type==0x3d) {	//FC_STRUCTPAD1
+			result	+= "FC_STRUCTPAD1(0x3d)";
+		}else if(type==0x3e) {	//FC_STRUCTPAD2
+			result	+= "FC_STRUCTPAD2(0x3e)";
+		}else if(type==0x3f) {	//FC_STRUCTPAD3
+			result	+= "FC_STRUCTPAD3(0x3f)";
+		}else if(type==0x40) {	//FC_STRUCTPAD4
+			result	+= "FC_STRUCTPAD4(0x40)";
+		}else if(type==0x41) {	//FC_STRUCTPAD5
+			result	+= "FC_STRUCTPAD5(0x41)";
+		}else if(type==0x42) {	//FC_STRUCTPAD6
+			result	+= "FC_STRUCTPAD6(0x42)";
+		}else if(type==0x43) {	//FC_STRUCTPAD7
+			result	+= "FC_STRUCTPAD7(0x43)";
+		}else if(type==0x44) {	//FC_STRING_SIZED
+			result	+= "FC_STRING_SIZED(0x44)";
+		}else if(type==0x45) {	//FC_UNUSED5
+			result	+= "FC_UNUSED5(0x45)";
+		}else if(type==0x46) {	//FC_NO_REPEAT
+			result	+= "FC_NO_REPEAT(0x46)";
+		}else if(type==0x47) {	//FC_FIXED_REPEAT
+			result	+= "FC_FIXED_REPEAT(0x47)";
+		}else if(type==0x48) {	//FC_VARIABLE_REPEAT
+			result	+= "FC_VARIABLE_REPEAT(0x48)";
+		}else if(type==0x49) {	//FC_FIXED_OFFSET
+			result	+= "FC_FIXED_OFFSET(0x49)";
+		}else if(type==0x4a) {	//FC_VARIABLE_OFFSET
+			result	+= "FC_VARIABLE_OFFSET(0x4a)";
+		}else if(type==0x4b) {	//FC_PP
+			result	+= "FC_PP(0x4b)";
+		}else if(type==0x4c) {	//FC_EMBEDDED_COMPLEX
+			result	+= "FC_EMBEDDED_COMPLEX(0x4c)";
+		}else if(type==0x4d) {	//FC_IN_PARAM
+			result	+= "FC_IN_PARAM(0x4d)";
+		}else if(type==0x4e) {	//FC_IN_PARAM_BASETYPE
+			result	+= "FC_IN_PARAM_BASETYPE(0x4e)";
+		}else if(type==0x4f) {	//FC_IN_PARAM_NO_FREE_INST
+			result	+= "FC_IN_PARAM_NO_FREE_INST(0x4f)";
+		}else if(type==0x50) {	//FC_IN_OUT_PARAM
+			result	+= "FC_IN_OUT_PARAM(0x50)";
+		}else if(type==0x51) {	//FC_OUT_PARAM
+			result	+= "FC_OUT_PARAM(0x51)";
+		}else if(type==0x52) {	//FC_RETURN_PARAM
+			result	+= "FC_RETURN_PARAM(0x52)";
+		}else if(type==0x53) {	//FC_RETURN_PARAM_BASETYPE
+			result	+= "FC_RETURN_PARAM_BASETYPE(0x53)";
+		}else if(type==0x54) {	//FC_DEREFERENCE
+			result	+= "FC_DEREFERENCE(0x54)";
+		}else if(type==0x55) {	//FC_DIV_2
+			result	+= "FC_DIV_2(0x55)";
+		}else if(type==0x56) {	//FC_MULT_2
+			result	+= "FC_MULT_2(0x56)";
+		}else if(type==0x57) {	//FC_ADD_1
+			result	+= "FC_ADD_1(0x57)";
+		}else if(type==0x58) {	//FC_SUB_1
+			result	+= "FC_SUB_1(0x58)";
+		}else if(type==0x59) {	//FC_CALLBACK
+			result	+= "FC_CALLBACK(0x59)";
+		}else if(type==0x5a) {	//FC_CONSTANT_IID
+			result	+= "FC_CONSTANT_IID(0x5a)";
+		}else if(type==0x5b) {	//FC_END
+			result	+= "FC_END(0x5b)";
+		}else if(type==0x5c) {	//FC_PAD
+			result	+= "FC_PAD(0x5c)";
+		}else if(type==0x5d) {	//FC_EXPR
+			result	+= "FC_EXPR(0x5d)";
+		}else if(type==0x74) {	//FC_SPLIT_DEREFERENCE
+			result	+= "FC_SPLIT_DEREFERENCE(0x74)";
+		}else if(type==0x75) {	//FC_SPLIT_DIV_2
+			result	+= "FC_SPLIT_DIV_2(0x75)";
+		}else if(type==0x76) {	//FC_SPLIT_MULT_2
+			result	+= "FC_SPLIT_MULT_2(0x76)";
+		}else if(type==0x77) {	//FC_SPLIT_ADD_1
+			result	+= "FC_SPLIT_ADD_1(0x77)";
+		}else if(type==0x78) {	//FC_SPLIT_SUB_1
+			result	+= "FC_SPLIT_SUB_1(0x78)";
+		}else if(type==0x79) {	//FC_SPLIT_CALLBACK
+			result	+= "FC_SPLIT_CALLBACK(0x79)";
+		}else if(type==0xb1) {	//FC_HARD_STRUCT
+			result	+= "FC_HARD_STRUCT(0xb1)";
+		}else if(type==0xb2) {	//FC_TRANSMIT_AS_PTR
+			result	+= "FC_TRANSMIT_AS_PTR(0xb2)";
+		}else if(type==0xb3) {	//FC_REPRESENT_AS_PTR
+			result	+= "FC_REPRESENT_AS_PTR(0xb3)";
+		}else if(type==0xb4) {	//FC_USER_MARSHAL
+			result	+= "FC_USER_MARSHAL(0xb4)";
+		}else if(type==0xb5) {	//FC_PIPE
+			result	+= "FC_PIPE(0xb5)";
+		}else if(type==0xb6) {	//FC_BLKHOLE
+			result	+= "FC_BLKHOLE(0xb6)";
+		}else if(type==0xb7) {	//FC_RANGE
+			result	+= "FC_RANGE(0xb7)";
+		}else if(type==0xb8) {	//FC_INT3264
+			result	+= "FC_INT3264(0xb8)";
+		}else if(type==0xb9) {	//FC_UINT3264
+			result	+= "FC_UINT3264(0xb9)";
+		}else if(type==0xba) {	//FC_END_OF_UNIVERSE
+			result	+= "FC_END_OF_UNIVERSE(0xba)";
+		}else {
+			result	+= "unknown type";
+		}
+
+		return result;
+	}
+
+	private String matchCorrelationType(byte type) {
+		String result	= "";
+
+		if(type==0x0) {	//FC_NORMAL_CONFORMANCE
+			result	+= "FC_NORMAL_CONFORMANCE(0x00)";
+		}else if(type==0x10) {	//FC_POINTER_CONFORMANCE
+			result	+= "FC_POINTER_CONFORMANCE(0x10)";
+		}else if(type==0x20) {	//FC_TOP_LEVEL_CONFORMANCE
+			result	+= "FC_TOP_LEVEL_CONFORMANCE(0x20)";
+		}else if(type==0x40) {	//FC_CONSTANT_CONFORMANCE
+			result	+= "FC_CONSTANT_CONFORMANCE(0x40)";
+		}else if(type==0x80) {	//
+			result	+= "FC_TOP_LEVEL_MULTID_CONFORMANCE(0x80)";
+		}else {
+			result	+= "unknown type";
+		}
+
+		return result;
+	}
+
+
+	private String matchNdr64Type(byte type) {
+		String result	= "";
+
+		if(type==0x0) {	//FC64_ZERO
+			result	+= "FC64_ZERO(0x0)";
+		}else if(type==0x1) {	//FC64_UINT8
+			result	+= "FC64_UINT8(0x1)";
+		}else if(type==0x2) {	//FC64_INT8
+			result	+= "FC64_INT8(0x2)";
+		}else if(type==0x3) {	//FC64_UINT16
+			result	+= "FC64_UINT16(0x3)";
+		}else if(type==0x4) {	//FC64_INT16
+			result	+= "FC64_INT16(0x4)";
+		}else if(type==0x5) {	//FC64_INT32
+			result	+= "FC64_INT32(0x5)";
+		}else if(type==0x6) {	//FC64_UINT32
+			result	+= "FC64_UINT32(0x6)";
+		}else if(type==0x7) {	//FC64_INT64
+			result	+= "FC64_INT64(0x7)";
+		}else if(type==0x8) {	//FC64_UINT64
+			result	+= "FC64_UINT64(0x8)";
+		}else if(type==0x9) {	//FC64_INT128
+			result	+= "FC64_INT128(0x9)";
+		}else if(type==0xa) {	//FC64_UINT128
+			result	+= "FC64_UINT128(0xa)";
+		}else if(type==0xb) {	//FC64_FLOAT32
+			result	+= "FC64_FLOAT32(0xb)";
+		}else if(type==0xc) {	//FC64_FLOAT64
+			result	+= "FC64_FLOAT64(0xc)";
+		}else if(type==0xd) {	//FC64_FLOAT80
+			result	+= "FC64_FLOAT80(0xd)";
+		}else if(type==0xe) {	//FC64_FLOAT128
+			result	+= "FC64_FLOAT128(0xe)";
+		}else if(type==0x10) {	//FC64_CHAR
+			result	+= "FC64_CHAR(0x10)";
+		}else if(type==0x11) {	//FC64_WCHAR
+			result	+= "FC64_WCHAR(0x11)";
+		}else if(type==0x12) {	//FC64_IGNORE
+			result	+= "FC64_IGNORE(0x12)";
+		}else if(type==0x13) {	//FC64_ERROR_STATUS_T
+			result	+= "FC64_ERROR_STATUS_T(0x13)";
+		}else if(type==0x14) {	//FC64_POINTER
+			result	+= "FC64_POINTER(0x14)";
+		}else if(type==0x20) {	//FC64_RP
+			result	+= "FC64_RP(0x20)";
+		}else if(type==0x21) {	//FC64_UP
+			result	+= "FC64_UP(0x21)";
+		}else if(type==0x22) {	//FC64_OP
+			result	+= "FC64_OP(0x22)";
+		}else if(type==0x23) {	//FC64_FP
+			result	+= "FC64_FP(0x23)";
+		}else if(type==0x24) {	//FC64_IP
+			result	+= "FC64_IP(0x24)";
+		}else if(type==0x30) {	//FC64_STRUCT
+			result	+= "FC64_STRUCT(0x30)";
+		}else if(type==0x31) {	//FC64_PSTRUCT
+			result	+= "FC64_PSTRUCT(0x31)";
+		}else if(type==0x32) {	//FC64_CONF_STRUCT
+			result	+= "FC64_CONF_STRUCT(0x32)";
+		}else if(type==0x33) {	//FC64_CONF_PSTRUCT
+			result	+= "FC64_CONF_PSTRUCT(0x33)";
+		}else if(type==0x34) {	//FC64_BOGUS_STRUCT
+			result	+= "FC64_BOGUS_STRUCT(0x34)";
+		}else if(type==0x35) {	//FC64_FORCED_BOGUS_STRUCT
+			result	+= "FC64_FORCED_BOGUS_STRUCT(0x35)";
+		}else if(type==0x36) {	//FC64_CONF_BOGUS_STRUCT
+			result	+= "FC64_CONF_BOGUS_STRUCT(0x36)";
+		}else if(type==0x37) {	//FC64_FORCED_CONF_BOGUS_STRUCT
+			result	+= "FC64_FORCED_CONF_BOGUS_STRUCT(0x37)";
+		}else if(type==0x3c) {	//FC64_SYSTEM_HANDLE
+			result	+= "FC64_SYSTEM_HANDLE(0x3c)";
+		}else if(type==0x40) {	//FC64_FIX_ARRAY
+			result	+= "FC64_FIX_ARRAY(0x40)";
+		}else if(type==0x41) {	//FC64_CONF_ARRAY
+			result	+= "FC64_CONF_ARRAY(0x41)";
+		}else if(type==0x42) {	//FC64_VAR_ARRAY
+			result	+= "FC64_VAR_ARRAY(0x42)";
+		}else if(type==0x43) {	//FC64_CONFVAR_ARRAY
+			result	+= "FC64_CONFVAR_ARRAY(0x43)";
+		}else if(type==0x44) {	//FC64_FIX_FORCED_BOGUS_ARRAY
+			result	+= "FC64_FIX_FORCED_BOGUS_ARRAY(0x44)";
+		}else if(type==0x45) {	//FC64_FIX_BOGUS_ARRAY
+			result	+= "FC64_FIX_BOGUS_ARRAY(0x45)";
+		}else if(type==0x46) {	//FC64_FORCED_BOGUS_ARRAY
+			result	+= "FC64_FORCED_BOGUS_ARRAY(0x46)";
+		}else if(type==0x47) {	//FC64_BOGUS_ARRAY
+			result	+= "FC64_BOGUS_ARRAY(0x47)";
+		}else if(type==0x50) {	//FC64_ENCAPSULATED_UNION
+			result	+= "FC64_ENCAPSULATED_UNION(0x50)";
+		}else if(type==0x51) {	//FC64_NON_ENCAPSULATED_UNION
+			result	+= "FC64_NON_ENCAPSULATED_UNION(0x51)";
+		}else if(type==0x60) {	//FC64_CHAR_STRING
+			result	+= "FC64_CHAR_STRING(0x60)";
+		}else if(type==0x61) {	//FC64_WCHAR_STRING
+			result	+= "FC64_WCHAR_STRING(0x61)";
+		}else if(type==0x62) {	//FC64_STRUCT_STRING
+			result	+= "FC64_STRUCT_STRING(0x62)";
+		}else if(type==0x63) {	//FC64_CONF_CHAR_STRING
+			result	+= "FC64_CONF_CHAR_STRING(0x63)";
+		}else if(type==0x64) {	//FC64_CONF_WCHAR_STRING
+			result	+= "FC64_CONF_WCHAR_STRING(0x64)";
+		}else if(type==0x65) {	//FC64_CONF_STRUCT_STRING
+			result	+= "FC64_CONF_STRUCT_STRING(0x65)";
+		}else if(type==0x70) {	//FC64_BIND_CONTEXT
+			result	+= "FC64_BIND_CONTEXT(0x70)";
+		}else if(type==0x71) {	//FC64_BIND_GENERIC
+			result	+= "FC64_BIND_GENERIC(0x71)";
+		}else if(type==0x72) {	//FC64_BIND_PRIMITIVE
+			result	+= "FC64_BIND_PRIMITIVE(0x72)";
+		}else if(type==0x73) {	//FC64_AUTO_HANDLE
+			result	+= "FC64_AUTO_HANDLE(0x73)";
+		}else if(type==0x74) {	//FC64_CALLBACK_HANDLE
+			result	+= "FC64_CALLBACK_HANDLE(0x74)";
+		}else if(type==0x75) {	//FC64_SUPPLEMENT
+			result	+= "FC64_SUPPLEMENT(0x75)";
+		}else if(type==0x80) {	//FC64_NO_REPEAT
+			result	+= "FC64_NO_REPEAT(0x80)";
+		}else if(type==0x81) {	//FC64_FIXED_REPEAT
+			result	+= "FC64_FIXED_REPEAT(0x81)";
+		}else if(type==0x82) {	//FC64_VARIABLE_REPEAT
+			result	+= "FC64_VARIABLE_REPEAT(0x82)";
+		}else if(type==0x83) {	//FC64_FIXED_OFFSET
+			result	+= "FC64_FIXED_OFFSET(0x83)";
+		}else if(type==0x84) {	//FC64_VARIABLE_OFFSET
+			result	+= "FC64_VARIABLE_OFFSET(0x84)";
+		}else if(type==0x90) {	//FC64_STRUCTPADN
+			result	+= "FC64_STRUCTPADN(0x90)";
+		}else if(type==0x91) {	//FC64_EMBEDDED_COMPLEX
+			result	+= "FC64_EMBEDDED_COMPLEX(0x91)";
+		}else if(type==0x92) {	//FC64_BUFFER_ALIGN
+			result	+= "FC64_BUFFER_ALIGN(0x92)";
+		}else if(type==0x93) {	//FC64_END
+			result	+= "FC64_END(0x93)";
+		}else if(type==0xa0) {	//FC64_TRANSMIT_AS
+			result	+= "FC64_TRANSMIT_AS(0xa0)";
+		}else if(type==0xa1) {	//FC64_REPRESENT_AS
+			result	+= "FC64_REPRESENT_AS(0xa1)";
+		}else if(type==0xa2) {	//FC64_USER_MARSHAL
+			result	+= "FC64_USER_MARSHAL(0xa2)";
+		}else if(type==0xa3) {	//FC64_PIPE
+			result	+= "FC64_PIPE(0xa3)";
+		}else if(type==0xa4) {	//FC64_RANGE
+			result	+= "FC64_RANGE(0xa4)";
+		}else if(type==0xa5) {	//FC64_PAD
+			result	+= "FC64_PAD(0xa5)";
+		}
+
+		return result;
 	}
 
 	private int analyzeTypeFormatString(WinPE32TreeTableRecord Format, byte[]data, int dataSize, int pos, int transferSyntaxFlag) {
@@ -10651,15 +11046,50 @@ public class ApplicationController implements Initializable {
 		int offset_to_complex_description	= 0;
 		byte type	= 0;
 		byte array_type	= 0;
+		int alignment	= 0;
 		int total_size	= 0;
+		int element_size	= 0;
+		int number_elements	= 0;
 		int pointer_instance_layout_count	= 0;
 		byte element_description	= 0;
+		int element_description_count	= 0;
 		int offset_to_pointer_in_memory	= 0;
 		int offset_to_pointer_in_buffer	= 0;
 		int iterations	= 0;
 		int increment	= 0;
 		int offset_to_array	= 0;
 		int number_of_pointers	= 0;
+		byte string_type	= 0;
+		int string_size	= 0;
+		byte correlation_type	= 0;
+		byte upper_4_bits	= 0;
+		byte lower_4_bits	= 0;
+		byte correlation_operator	= 0;
+		int offset	= 0;
+		int robust_flags	= 0;
+		byte structure_type	= 0;
+		int memory_size	= 0;
+		int offset_to_array_description	= 0;
+		byte member_layout	= 0;
+		int member_layout_index	= 0;
+		byte layout	= 0;
+		int layout_index	= 0;
+		int offset_to_description	= 0;
+		int enum_offset	= 0;
+		int copy_size	= 0;
+		int mem_copy_incr	= 0;
+		int union_description_offset	= 0;
+		int offset_to_conformant_array_description	= 0;
+		int offset_to_pointer_layout	= 0;
+		byte union_type	= 0;
+		byte switch_type	= 0;
+		int union_arms	= 0;
+		int union_alignment	= 0;
+		int arm_counter	= 0;
+		int arm_case_value	= 0;
+		int offset_to_arm_description	= 0;
+		int default_arm_description	= 0;
+		int offset_to_size_and_arm_description	= 0;
 
 		String tmpStr	= "";
 		int startPos	= pos;
@@ -10673,261 +11103,188 @@ public class ApplicationController implements Initializable {
 				 * Reference:
 				 * https://learn.microsoft.com/en-us/windows/win32/rpc/type-format-strings
 				 */
-
-				if(pos==0) {
+				if(data[pos]==0x0) {
 					//NdrFCShort<2>
 					value	= "";
 					value	+= String.format("%02X", data[pos]).toUpperCase();
 					analysis	+= "NdrFCShort<2>:" + value + "\n";
 
 					pos	+= 2;
-				}else {
-					if(data[pos]==0x20 || data[pos]==0x21 || data[pos]==0x22 || data[pos]==0x23) {	//Common Pointers
-						//pointer_type<1>
+				}else if(data[pos]==0x11 || data[pos]==0x12 || data[pos]==0x13 || data[pos]==0x14) {	//Common Pointers
+					//pointer_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					pointer_type	= data[pos];
+					analysis	+= "pointer_type<1>:" + value;
+					if(pointer_type==0x11) {	//FC_RP
+						analysis	+= " =>FC_RP(0x11)\n";
+					}else if(pointer_type==0x12) {	//FC_UP
+						analysis	+= " =>FC_UP(0x12)\n";
+					}else if(pointer_type==0x13) {	//FC_OP
+						analysis	+= " =>FC_OP(0x13)\n";
+					}else if(pointer_type==0x14) {	//FC_FP
+						analysis	+= " =>FC_FP(0x14)\n";
+					}
+
+					pos	+= 1;
+
+
+					//pointer_attributes<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					pointer_attributes	= data[pos];
+					analysis	+= "pointer_attributes<1>:" + value;
+					analysis	+= " =>";
+					if((pointer_attributes&0x1)!=0) {
+						analysis	+= "FC_ALLOCATE_ALL_NODES(0x1), ";
+					}
+					if((pointer_attributes&0x2)!=0) {
+						analysis	+= "FC_DONT_FREE(0x2), ";
+					}
+					if((pointer_attributes&0x4)!=0) {
+						analysis	+= "FC_ALLOCED_ON_STACK(0x4), ";
+					}
+					if((pointer_attributes&0x8)!=0) {
+						analysis	+= "FC_SIMPLE_POINTER(0x8), ";
+					}
+					if((pointer_attributes&0x10)!=0) {
+						analysis	+= "FC_POINTER_DEREF(0x10), ";
+					}
+					analysis	+= "\n";
+
+					pos	+= 1;
+
+
+					if((pointer_attributes&0x8)!=0) {
+						//simple_type<1>
 						value	= "";
 						value	+= String.format("%02X", data[pos]).toUpperCase();
-						pointer_type	= data[pos];
-						analysis	+= "pointer_type<1>:" + value;
-						if(pointer_type==0x20) {	//FC_RP
-							analysis	+= " =>FC_RP(0x20)\n";
-						}else if(pointer_type==0x21) {	//FC_UP
-							analysis	+= " =>FC_UP(0x21)\n";
-						}else if(pointer_type==0x22) {	//FC_OP
-							analysis	+= " =>FC_OP(0x22)\n";
-						}else if(pointer_type==0x23) {	//FC_FP
-							analysis	+= " =>FC_FP(0x23)\n";
-						}
+						simple_type	= data[pos];
+						analysis	+= "simple_type<1>:" + value;
+						analysis	+= " =>" + matchNdrType(simple_type) + "\n";
 
 						pos	+= 1;
 
 
-						//pointer_attributes<1>
+						//FC_PAD
 						value	= "";
 						value	+= String.format("%02X", data[pos]).toUpperCase();
-						pointer_attributes	= data[pos];
-						analysis	+= "pointer_attributes<1>:" + value;
-						analysis	+= " =>";
-						if((pointer_attributes&0x1)!=0) {
-							analysis	+= "FC_ALLOCATE_ALL_NODES(0x1), ";
+						analysis	+= "FC_PAD:" + value + "\n";
+
+						pos	+= 1;
+					}else {
+						//offset_to_complex_description<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
 						}
-						if((pointer_attributes&0x2)!=0) {
-							analysis	+= "FC_DONT_FREE(0x2), ";
+						offset_to_complex_description	= getStringToInt(value, false);
+						analysis	+= "offset_to_complex_description<2>:" + value;
+						analysis	+= " =>" + offset_to_complex_description + "\n";
+
+						pos	+= 2;
+					}
+				}else if(data[pos]==0x2f) {	//Interface Pointers
+					//pointer_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					pointer_type	= data[pos];
+					analysis	+= "pointer_type<1>:" + value;
+					analysis	+= " =>FC_IP(0x2f)\n";
+
+					pos	+= 1;
+
+
+					//FC_CONSTANT_IID<1> or FC_PAD
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					type	= data[pos];
+					analysis	+= "FC_CONSTANT_IID or FC_PAD:" + value + "\n";
+
+					pos	+= 1;
+
+
+					if(type==0x5c) {	// FC_PAD(0x5c)
+						//iid_description<>
+						value	= "";
+						for(int i=pos+6-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
 						}
-						if((pointer_attributes&0x4)!=0) {
-							analysis	+= "FC_ALLOCED_ON_STACK(0x4), ";
+						analysis	+= "iid_description<>:" + value + "\n";
+
+						pos	+= 6;	// 4 or 6 bytes
+					}else {	//FC_CONSTANT_IID(0x5a)
+						//iid<16>
+						value	= "";
+						for(int i=pos+16-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
 						}
-						if((pointer_attributes&0x8)!=0) {
-							analysis	+= "FC_SIMPLE_POINTER(0x8), ";
-						}
-						if((pointer_attributes&0x10)!=0) {
-							analysis	+= "FC_POINTER_DEREF(0x10), ";
-						}
-						analysis	+= "\n";
+						analysis	+= "iid<16>:" + value;
+						tmpStr	= getBytesToGuidString(data, pos);
+						analysis	+= " =>" + tmpStr + "\n";
+
+						pos	+= 16;
+					}
+				}else if(data[pos]==0x4c) {	//Byte Count Pointers
+					//pointer_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					pointer_type	= data[pos];
+					analysis	+= "pointer_type<1>:" + value;
+					analysis	+= " =>FC_BYTE_COUNT_POINTER(0x4c)\n";
+
+					pos	+= 1;
+
+
+					if(data[pos]==0x5c) {	//FC_PAD
+						//FC_PAD
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_PAD:" + value + "\n";
 
 						pos	+= 1;
 
 
-						if((pointer_attributes&0x8)!=0) {
-							//simple_type<1>
-							value	= "";
-							value	+= String.format("%02X", data[pos]).toUpperCase();
-							simple_type	= data[pos];
-							analysis	+= "simple_type<1>:" + value;
-							if(simple_type==0x1) {	//FC_BYTE
-								analysis	+= " =>FC_BYTE(0x1)\n";
-							}else if(simple_type==0x2) {	//FC_CHAR
-								analysis	+= " =>FC_CHAR(0x2)\n";
-							}else if(simple_type==0x3) {	//FC_SMALL
-								analysis	+= " =>FC_SMALL(0x3)\n";
-							}else if(simple_type==0x4) {	//FC_USMALL
-								analysis	+= " =>FC_USMALL(0x4)\n";
-							}else if(simple_type==0x5) {	//FC_WCHAR
-								analysis	+= " =>FC_WCHAR(0x5)\n";
-							}else if(simple_type==0x6) {	//FC_SHORT
-								analysis	+= " =>FC_SHORT(0x6)\n";
-							}else if(simple_type==0x7) {	//FC_USHORT
-								analysis	+= " =>FC_USHORT(0x7)\n";
-							}else if(simple_type==0x8) {	//FC_LONG
-								analysis	+= " =>FC_LONG(0x8)\n";
-							}else if(simple_type==0x9) {	//FC_ULONG
-								analysis	+= " =>FC_ULONG(0x9)\n";
-							}else if(simple_type==0xa) {	//FC_FLOAT
-								analysis	+= " =>FC_FLOAT(0xa)\n";
-							}else if(simple_type==0xb) {	//FC_HYPER
-								analysis	+= " =>FC_HYPER(0xb)\n";
-							}else if(simple_type==0xc) {	//FC_DOUBLE
-								analysis	+= " =>FC_DOUBLE(0xc)\n";
-							}else if(simple_type==0xd) {	//FC_ENUM16
-								analysis	+= " =>FC_ENUM16(0xd)\n";
-							}else if(simple_type==0xe) {	//FC_ENUM32
-								analysis	+= " =>FC_ENUM32(0xe)\n";
-							}else if(simple_type==0x10) {	//FC_ERROR_STATUS_T
-								analysis	+= " =>FC_ERROR_STATUS_T(0x10)\n";
-							}else if(simple_type==0xb8) {	//FC_INT3264
-								analysis	+= " =>FC_INT3264(0xb8)\n";
-							}else if(simple_type==0xb9) {	//FC_UINT3264
-								analysis	+= " =>FC_UINT3264(0xb9)\n";
-							}else {
-								analysis	+= " =>unknown type\n";
-							}
-
-							pos	+= 1;
-
-
-							//FC_PAD
-							value	= "";
-							value	+= String.format("%02X", data[pos]).toUpperCase();
-							analysis	+= "FC_PAD:" + value + "\n";
-
-							pos	+= 1;
-						}else {
-							//offset_to_complex_description<2>
-							value	= "";
-							for(int i=pos+2-1; i>=pos; i--){
-								value	+= String.format("%02X", data[i]).toUpperCase();
-							}
-							offset_to_complex_description	= getStringToInt(value, false);
-							analysis	+= "offset_to_complex_description<2>:" + value;
-							analysis	+= " =>" + offset_to_complex_description + "\n";
-
-							pos	+= 2;
+						//byte_count_description<>
+						value	= "";
+						for(int i=pos+6-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
 						}
-					}else if(data[pos]==0x2f) {	//Interface Pointers
-						//pointer_type<1>
+						analysis	+= "byte_count_description<>:" + value + "\n";
+
+						pos	+= 6;	// 4 or 6 bytes
+
+
+						//pointee_description<>
+						value	= "";
+						for(int i=pos+1-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						analysis	+= "pointee_description<>:" + value + "\n";
+
+						pos	+= 1;
+					}else {
+						//simple_type<1>
 						value	= "";
 						value	+= String.format("%02X", data[pos]).toUpperCase();
-						pointer_type	= data[pos];
-						analysis	+= "pointer_type<1>:" + value;
-						analysis	+= " =>FC_IP(0x2f)\n";
+						simple_type	= data[pos];
+						analysis	+= "simple_type<1>:" + value;
+						analysis	+= " =>" + matchNdrType(simple_type) + "\n";
 
 						pos	+= 1;
 
 
-						//FC_CONSTANT_IID<1> or FC_PAD
+						//byte_count_description<>
 						value	= "";
-						value	+= String.format("%02X", data[pos]).toUpperCase();
-						type	= data[pos];
-						analysis	+= "FC_CONSTANT_IID or FC_PAD:" + value + "\n";
-
-						pos	+= 1;
-
-
-						if(type==0x5c) {	// FC_PAD(0x5c)
-							//iid_description<>
-							value	= "";
-							for(int i=pos+6-1; i>=pos; i--){
-								value	+= String.format("%02X", data[i]).toUpperCase();
-							}
-							analysis	+= "iid_description<>:" + value + "\n";
-
-							pos	+= 6;	// 4 or 6 bytes
-						}else {	//FC_CONSTANT_IID(0x5a)
-							//iid<16>
-							value	= "";
-							for(int i=pos+16-1; i>=pos; i--){
-								value	+= String.format("%02X", data[i]).toUpperCase();
-							}
-							analysis	+= "iid<16>:" + value;
-							tmpStr	= getBytesToGuidString(data, pos);
-							analysis	+= " =>" + tmpStr + "\n";
-
-							pos	+= 16;
+						for(int i=pos+6-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
 						}
-					}else if(data[pos]==0x4c) {	//Byte Count Pointers
-						//pointer_type<1>
-						value	= "";
-						value	+= String.format("%02X", data[pos]).toUpperCase();
-						pointer_type	= data[pos];
-						analysis	+= "pointer_type<1>:" + value;
-						analysis	+= " =>FC_BYTE_COUNT_POINTER(0x4c)\n";
+						analysis	+= "byte_count_description<>:" + value;
 
-						pos	+= 1;
-
-
-						if(data[pos]==0x5c) {	//FC_PAD
-							//FC_PAD
-							value	= "";
-							value	+= String.format("%02X", data[pos]).toUpperCase();
-							analysis	+= "FC_PAD:" + value + "\n";
-
-							pos	+= 1;
-
-
-							//byte_count_description<>
-							value	= "";
-							for(int i=pos+6-1; i>=pos; i--){
-								value	+= String.format("%02X", data[i]).toUpperCase();
-							}
-							analysis	+= "byte_count_description<>:" + value + "\n";
-
-							pos	+= 6;	// 4 or 6 bytes
-
-
-							//pointee_description<>
-							value	= "";
-							for(int i=pos+1-1; i>=pos; i--){
-								value	+= String.format("%02X", data[i]).toUpperCase();
-							}
-							analysis	+= "pointee_description<>:" + value + "\n";
-
-							pos	+= 1;
-						}else {
-							//simple_type<1>
-							value	= "";
-							value	+= String.format("%02X", data[pos]).toUpperCase();
-							simple_type	= data[pos];
-							analysis	+= "simple_type<1>:" + value;
-							if(simple_type==0x1) {	//FC_BYTE
-								analysis	+= " =>FC_BYTE(0x1)\n";
-							}else if(simple_type==0x2) {	//FC_CHAR
-								analysis	+= " =>FC_CHAR(0x2)\n";
-							}else if(simple_type==0x3) {	//FC_SMALL
-								analysis	+= " =>FC_SMALL(0x3)\n";
-							}else if(simple_type==0x4) {	//FC_USMALL
-								analysis	+= " =>FC_USMALL(0x4)\n";
-							}else if(simple_type==0x5) {	//FC_WCHAR
-								analysis	+= " =>FC_WCHAR(0x5)\n";
-							}else if(simple_type==0x6) {	//FC_SHORT
-								analysis	+= " =>FC_SHORT(0x6)\n";
-							}else if(simple_type==0x7) {	//FC_USHORT
-								analysis	+= " =>FC_USHORT(0x7)\n";
-							}else if(simple_type==0x8) {	//FC_LONG
-								analysis	+= " =>FC_LONG(0x8)\n";
-							}else if(simple_type==0x9) {	//FC_ULONG
-								analysis	+= " =>FC_ULONG(0x9)\n";
-							}else if(simple_type==0xa) {	//FC_FLOAT
-								analysis	+= " =>FC_FLOAT(0xa)\n";
-							}else if(simple_type==0xb) {	//FC_HYPER
-								analysis	+= " =>FC_HYPER(0xb)\n";
-							}else if(simple_type==0xc) {	//FC_DOUBLE
-								analysis	+= " =>FC_DOUBLE(0xc)\n";
-							}else if(simple_type==0xd) {	//FC_ENUM16
-								analysis	+= " =>FC_ENUM16(0xd)\n";
-							}else if(simple_type==0xe) {	//FC_ENUM32
-								analysis	+= " =>FC_ENUM32(0xe)\n";
-							}else if(simple_type==0x10) {	//FC_ERROR_STATUS_T
-								analysis	+= " =>FC_ERROR_STATUS_T(0x10)\n";
-							}else if(simple_type==0xb8) {	//FC_INT3264
-								analysis	+= " =>FC_INT3264(0xb8)\n";
-							}else if(simple_type==0xb9) {	//FC_UINT3264
-								analysis	+= " =>FC_UINT3264(0xb9)\n";
-							}else {
-								analysis	+= " =>unknown type\n";
-							}
-
-							pos	+= 1;
-
-
-							//byte_count_description<>
-							value	= "";
-							for(int i=pos+6-1; i>=pos; i--){
-								value	+= String.format("%02X", data[i]).toUpperCase();
-							}
-							analysis	+= "byte_count_description<>:" + value;
-
-							pos	+= 6;	// 4 or 6 bytes
-						}
-					}else if(data[pos]==0x1d || data[pos]==0x1e) {	//Fixed-sized Arrays
+						pos	+= 6;	// 4 or 6 bytes
+					}
+				}else if(data[pos]==0x1d || data[pos]==0x1e || data[pos]==0x1b || data[pos]==0x1c || data[pos]==0x1f || data[pos]==0x20) {	//	Fixed-sized Arrays, Conformant Array, Conformant Varying Array, Varying Array
+					if(data[pos]==0x1d || data[pos]==0x1e) {	//Fixed-sized Arrays
 						//array_type<1>
 						value	= "";
 						value	+= String.format("%02X", data[pos]).toUpperCase();
@@ -10945,7 +11302,9 @@ public class ApplicationController implements Initializable {
 						//alignment<1>
 						value	= "";
 						value	+= String.format("%02X", data[pos]).toUpperCase();
-						analysis	+= "alignment<1>:" + value + "\n";
+						alignment	= data[pos];
+						analysis	+= "alignment<1>:" + value;
+						analysis	+= " =>" + alignment + "\n";
 
 						pos	+= 1;
 
@@ -10973,8 +11332,1177 @@ public class ApplicationController implements Initializable {
 
 							pos	+= 4;
 						}
+					}else if(data[pos]==0x1b) {	//Conformant Array
+						//array_type<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "array_type<1>:" + value;
+						analysis	+= " =>FC_CARRAY(0x1b)\n";
+
+						pos	+= 1;
 
 
+						//alignment<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						alignment	= data[pos];
+						analysis	+= "alignment<1>:" + value;
+						analysis	+= " =>" + alignment + "\n";
+
+						pos	+= 1;
+
+
+						//element_size<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						element_size	= getStringToInt(value, false);
+						analysis	+= "element_size<2>:" + value;
+						analysis	+= " =>" + element_size + " bytes\n";
+
+						pos	+= 2;
+
+
+						//conformance_description<>
+						//correlation_type<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_type	= data[pos];
+						analysis	+= "correlation_type<1>:" + value;
+						upper_4_bits	= (byte)(correlation_type & 0xf0);
+						lower_4_bits	= (byte)(correlation_type & 0x0f);
+						analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+						pos	+= 1;
+
+
+						//correlation_operator<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_operator	= data[pos];
+						analysis	+= "correlation_operator<1>:" + value;
+						analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+						pos	+= 1;
+
+
+						//offset<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						offset	= getStringToInt(value, false);
+						analysis	+= "offset<2>:" + value;
+						analysis	+= " =>" + offset + "\n";
+
+						pos	+= 2;
+
+
+						//[robust_flags<2>]
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						robust_flags	= getStringToInt(value, false);
+						analysis	+= "robust_flags<2>:" + value;
+						analysis	+= " =>";
+						if((robust_flags&0x1)!=0) {	//Early(0x1)
+							analysis	+= "Early(0x1), ";
+						}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+							analysis	+= "Split(0x2), ";
+						}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+							analysis	+= "IsIidIs(0x4), ";
+						}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+							analysis	+= "DontCheck(0x8), ";
+						}
+						analysis	+= "\n";
+
+						pos	+= 2;
+					}else if(data[pos]==0x1c) {	//Conformant Varying Array
+							//array_type<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							analysis	+= "array_type<1>:" + value;
+							analysis	+= " =>FC_CVARRAY(0x1c)\n";
+
+							pos	+= 1;
+
+
+							//alignment<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							alignment	= data[pos];
+							analysis	+= "alignment<1>:" + value;
+							analysis	+= " =>" + alignment + "\n";
+
+							pos	+= 1;
+
+
+							//element_size<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							element_size	= getStringToInt(value, false);
+							analysis	+= "element_size<2>:" + value;
+							analysis	+= " =>" + element_size + " bytes\n";
+
+							pos	+= 2;
+
+
+							//conformance_description<>
+							//correlation_type<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_type	= data[pos];
+							analysis	+= "correlation_type<1>:" + value;
+							upper_4_bits	= (byte)(correlation_type & 0xf0);
+							lower_4_bits	= (byte)(correlation_type & 0x0f);
+							analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+							pos	+= 1;
+
+
+							//correlation_operator<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_operator	= data[pos];
+							analysis	+= "correlation_operator<1>:" + value;
+							analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+							pos	+= 1;
+
+
+							//offset<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							offset	= getStringToInt(value, false);
+							analysis	+= "offset<2>:" + value;
+							analysis	+= " =>" + offset + "\n";
+
+							pos	+= 2;
+
+
+							//[robust_flags<2>]
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							robust_flags	= getStringToInt(value, false);
+							analysis	+= "robust_flags<2>:" + value;
+							analysis	+= " =>";
+							if((robust_flags&0x1)!=0) {	//Early(0x1)
+								analysis	+= "Early(0x1), ";
+							}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+								analysis	+= "Split(0x2), ";
+							}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+								analysis	+= "IsIidIs(0x4), ";
+							}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+								analysis	+= "DontCheck(0x8), ";
+							}
+							analysis	+= "\n";
+
+							pos	+= 2;
+
+
+							//variance_description<>
+							//correlation_type<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_type	= data[pos];
+							analysis	+= "correlation_type<1>:" + value;
+							upper_4_bits	= (byte)(correlation_type & 0xf0);
+							lower_4_bits	= (byte)(correlation_type & 0x0f);
+							analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+							pos	+= 1;
+
+
+							//correlation_operator<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_operator	= data[pos];
+							analysis	+= "correlation_operator<1>:" + value;
+							analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+							pos	+= 1;
+
+
+							//offset<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							offset	= getStringToInt(value, false);
+							analysis	+= "offset<2>:" + value;
+							analysis	+= " =>" + offset + "\n";
+
+							pos	+= 2;
+
+
+							//[robust_flags<2>]
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							robust_flags	= getStringToInt(value, false);
+							analysis	+= "robust_flags<2>:" + value;
+							analysis	+= " =>";
+							if((robust_flags&0x1)!=0) {	//Early(0x1)
+								analysis	+= "Early(0x1), ";
+							}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+								analysis	+= "Split(0x2), ";
+							}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+								analysis	+= "IsIidIs(0x4), ";
+							}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+								analysis	+= "DontCheck(0x8), ";
+							}
+							analysis	+= "\n";
+
+							pos	+= 2;
+					}else if(data[pos]==0x1f || data[pos]==0x20) {	//Varying Array
+						//array_type<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						array_type	= data[pos];
+						analysis	+= "array_type<1>:" + value;
+						if(array_type==0x1d) {	//FC_SMVARRAY
+							analysis	+= " =>FC_SMVARRAY(0x1f)\n";
+						}else {	//FC_LGVARRAY
+							analysis	+= " =>FC_LGVARRAY(0x20)\n";
+						}
+
+						pos	+= 1;
+
+
+						if(array_type==0x1f) {	//FC_SMVARRAY
+							//total_size<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							total_size	= getStringToInt(value, false);
+							analysis	+= "total_size<2>:" + value;
+							analysis	+= " =>" + total_size + " bytes\n";
+
+							pos	+= 2;
+
+
+							//number_elements<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							number_elements	= getStringToInt(value, false);
+							analysis	+= "number_elements<2>:" + value;
+							analysis	+= " =>" + number_elements + "\n";
+
+							pos	+= 2;
+						}else {	//FC_LGVARRAY
+							//total_size<4>
+							value	= "";
+							for(int i=pos+4-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							total_size	= getStringToInt(value, false);
+							analysis	+= "total_size<4>:" + value;
+							analysis	+= " =>" + total_size + " bytes\n";
+
+							pos	+= 4;
+
+
+							//number_elements<4>
+							value	= "";
+							for(int i=pos+4-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							number_elements	= getStringToInt(value, false);
+							analysis	+= "number_elements<4>:" + value;
+							analysis	+= " =>" + number_elements + "\n";
+
+							pos	+= 2;
+						}
+
+
+						//element_size<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						element_size	= getStringToInt(value, false);
+						analysis	+= "element_size<2>:" + value;
+						analysis	+= " =>" + element_size + " bytes\n";
+
+						pos	+= 2;
+
+
+						if(array_type==0x1f) {	//FC_SMVARRAY
+							//variance_description<>
+							//correlation_type<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_type	= data[pos];
+							analysis	+= "correlation_type<1>:" + value;
+							upper_4_bits	= (byte)(correlation_type & 0xf0);
+							lower_4_bits	= (byte)(correlation_type & 0x0f);
+							analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+							pos	+= 1;
+
+
+							//correlation_operator<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_operator	= data[pos];
+							analysis	+= "correlation_operator<1>:" + value;
+							analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+							pos	+= 1;
+
+
+							//offset<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							offset	= getStringToInt(value, false);
+							analysis	+= "offset<2>:" + value;
+							analysis	+= " =>" + offset + "\n";
+
+							pos	+= 2;
+
+
+							//[robust_flags<2>]
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							robust_flags	= getStringToInt(value, false);
+							analysis	+= "robust_flags<2>:" + value;
+							analysis	+= " =>";
+							if((robust_flags&0x1)!=0) {	//Early(0x1)
+								analysis	+= "Early(0x1), ";
+							}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+								analysis	+= "Split(0x2), ";
+							}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+								analysis	+= "IsIidIs(0x4), ";
+							}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+								analysis	+= "DontCheck(0x8), ";
+							}
+							analysis	+= "\n";
+
+							pos	+= 2;
+						}else {	//FC_LGVARRAY
+							//variance_description<4>
+							//correlation_type<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_type	= data[pos];
+							analysis	+= "correlation_type<1>:" + value;
+							upper_4_bits	= (byte)(correlation_type & 0xf0);
+							lower_4_bits	= (byte)(correlation_type & 0x0f);
+							analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+							pos	+= 1;
+
+
+							//correlation_operator<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							correlation_operator	= data[pos];
+							analysis	+= "correlation_operator<1>:" + value;
+							analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+							pos	+= 1;
+
+
+							//offset<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							offset	= getStringToInt(value, false);
+							analysis	+= "offset<2>:" + value;
+							analysis	+= " =>" + offset + "\n";
+
+							pos	+= 2;
+
+
+/*							//[robust_flags<2>]
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							robust_flags	= getStringToInt(value, false);
+							analysis	+= "robust_flags<2>:" + value;
+							analysis	+= " =>";
+							if((robust_flags&0x1)!=0) {	//Early(0x1)
+								analysis	+= "Early(0x1), ";
+							}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+								analysis	+= "Split(0x2), ";
+							}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+								analysis	+= "IsIidIs(0x4), ";
+							}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+								analysis	+= "DontCheck(0x8), ";
+							}
+							analysis	+= "\n";
+
+							pos	+= 2;*/
+						}
+					}
+
+
+					if(data[pos]==0x4b) {	//[pointer_layout<>]
+						//FC_PP
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_PP:" + value + "\n";
+
+						pos	+= 1;
+
+
+						//FC_PAD
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_PAD:" + value + "\n";
+
+						pos	+= 1;
+
+
+						//{ pointer_instance_layout<> }*
+						while(data[pos]==0x46 || data[pos]==0x47 || data[pos]==0x48) {
+							analysis	+= "pointer_instance_layout<>[" + pointer_instance_layout_count + "]\n";
+
+							if(data[pos]==0x46) {	//FC_NO_REPEAT
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_NO_REPEAT:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//FC_PAD
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_PAD:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//pointer_instance<8>
+								//offset_to_pointer_in_memory<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_pointer_in_memory	= getStringToInt(value, false);
+								analysis	+= "offset_to_pointer_in_memory<2>:" + value;
+								analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+
+								pos	+= 2;
+
+
+								//offset_to_pointer_in_buffer<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_pointer_in_buffer	= getStringToInt(value, false);
+								analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
+								analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+
+								pos	+= 2;
+
+
+								//pointer_description<4>
+								value	= "";
+								for(int i=pos+4-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								analysis	+= "pointer_description<4>:" + value + "\n";
+
+								pos	+= 4;
+							}else if(data[pos]==0x47) {	//FC_FIXED_REPEAT
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_FIXED_REPEAT:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//FC_PAD
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_PAD:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//iterations<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								iterations	= getStringToInt(value, false);
+								analysis	+= "iterations<2>:" + value;
+								analysis	+= " =>" + iterations + "\n";
+
+								pos	+= 2;
+
+
+								//increment<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								increment	= getStringToInt(value, false);
+								analysis	+= "increment<2>:" + value;
+								analysis	+= " =>" + increment + "\n";
+
+								pos	+= 2;
+
+
+								//offset_to_array<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_array	= getStringToInt(value, false);
+								analysis	+= "offset_to_array<2>:" + value;
+								analysis	+= " =>" + offset_to_array + "\n";
+
+								pos	+= 2;
+
+
+								//number_of_pointers<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								number_of_pointers	= getStringToInt(value, false);
+								analysis	+= "number_of_pointers<2>:" + value;
+								analysis	+= " =>" + number_of_pointers + "\n";
+
+								pos	+= 2;
+
+
+								for(int j=0; j<number_of_pointers; j++) {
+									//pointer_instance<8>
+									analysis	+= "pointer_instance<8>[" + j + "]\n";
+
+									//offset_to_pointer_in_memory<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_memory	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+
+									pos	+= 2;
+
+
+									//offset_to_pointer_in_buffer<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_buffer	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+
+									pos	+= 2;
+
+
+									//pointer_description<4>
+									value	= "";
+									for(int i=pos+4-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									analysis	+= "pointer_description<4>:" + value + "\n";
+
+									pos	+= 4;
+								}
+							}else if(data[pos]==0x48) {	//FC_VARIABLE_REPEAT
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_VARIABLE_REPEAT:" + value + "\n";
+
+								pos	+= 1;
+
+
+								if(data[pos]==0x49) {	//FC_FIXED_OFFSET
+									value	= "";
+									value	+= String.format("%02X", data[pos]).toUpperCase();
+									analysis	+= "FC_FIXED_OFFSET:" + value + "\n";
+
+									pos	+= 1;
+								}else if(data[pos]==0x4a) {	//FC_VARIABLE_OFFSET
+									value	= "";
+									value	+= String.format("%02X", data[pos]).toUpperCase();
+									analysis	+= "FC_VARIABLE_OFFSET:" + value + "\n";
+
+									pos	+= 1;
+								}else {	//unknown
+									value	= "";
+									value	+= String.format("%02X", data[pos]).toUpperCase();
+									analysis	+= "unknown:" + value + "\n";
+
+									pos	+= 1;
+								}
+
+
+								//increment<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								increment	= getStringToInt(value, false);
+								analysis	+= "increment<2>:" + value;
+								analysis	+= " =>" + increment + "\n";
+
+								pos	+= 2;
+
+
+								//offset_to_array<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_array	= getStringToInt(value, false);
+								analysis	+= "offset_to_array<2>:" + value;
+								analysis	+= " =>" + offset_to_array + "\n";
+
+								pos	+= 2;
+
+
+								//number_of_pointers<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								number_of_pointers	= getStringToInt(value, false);
+								analysis	+= "number_of_pointers<2>:" + value;
+								analysis	+= " =>" + number_of_pointers + "\n";
+
+								pos	+= 2;
+
+
+								for(int j=0; j<number_of_pointers; j++) {
+									//pointer_instance<8>
+									analysis	+= "pointer_instance<8>[" + j + "]\n";
+
+									//offset_to_pointer_in_memory<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_memory	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+
+									pos	+= 2;
+
+
+									//offset_to_pointer_in_buffer<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_buffer	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+
+									pos	+= 2;
+
+
+									//pointer_description<4>
+									value	= "";
+									for(int i=pos+4-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									analysis	+= "pointer_description<4>:" + value + "\n";
+
+									pos	+= 4;
+								}
+							}
+
+							pointer_instance_layout_count++;
+						}
+
+
+						//FC_END
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_END:" + value + "\n";
+
+						pos	+= 1;
+					}
+
+
+					//element_description<>
+					element_description_count	= 0;
+					while(data[pos]!=0x5b) {	//FC_END(0x5b)
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						element_description	= data[pos];
+						analysis	+= "element_description<>[" + element_description_count + "]:" + value;
+						analysis	+= " =>" + matchNdrType(element_description) + "\n";
+
+						pos	+= 1;
+						element_description_count	+= 1;
+					}
+
+					//FC_END
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					analysis	+= "FC_END:" + value + "\n";
+
+					pos	+= 1;
+				}else if(data[pos]==0x21) {	//Complex Arrays
+					//array_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					analysis	+= "array_type<1>:" + value;
+					analysis	+= " =>FC_BOGUS_ARRAY(0x21)\n";
+
+					pos	+= 1;
+
+
+					//alignment<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					alignment	= data[pos];
+					analysis	+= "alignment<1>:" + value;
+					analysis	+= " =>" + alignment + "\n";
+
+					pos	+= 1;
+
+
+					//number_elements<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					number_elements	= getStringToInt(value, false);
+					analysis	+= "number_elements<2>:" + value;
+					analysis	+= " =>" + number_elements + "\n";
+
+					pos	+= 2;
+
+
+					//conformance_description<>
+					//correlation_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					correlation_type	= data[pos];
+					analysis	+= "correlation_type<1>:" + value;
+					upper_4_bits	= (byte)(correlation_type & 0xf0);
+					lower_4_bits	= (byte)(correlation_type & 0x0f);
+					analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+					pos	+= 1;
+
+
+					//correlation_operator<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					correlation_operator	= data[pos];
+					analysis	+= "correlation_operator<1>:" + value;
+					analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+					pos	+= 1;
+
+
+					//offset<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					offset	= getStringToInt(value, false);
+					analysis	+= "offset<2>:" + value;
+					analysis	+= " =>" + offset + "\n";
+
+					pos	+= 2;
+
+
+					//[robust_flags<2>]
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					robust_flags	= getStringToInt(value, false);
+					analysis	+= "robust_flags<2>:" + value;
+					analysis	+= " =>";
+					if((robust_flags&0x1)!=0) {	//Early(0x1)
+						analysis	+= "Early(0x1), ";
+					}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+						analysis	+= "Split(0x2), ";
+					}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+						analysis	+= "IsIidIs(0x4), ";
+					}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+						analysis	+= "DontCheck(0x8), ";
+					}
+					analysis	+= "\n";
+
+					pos	+= 2;
+
+
+					//variance_description<>
+					//correlation_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					correlation_type	= data[pos];
+					analysis	+= "correlation_type<1>:" + value;
+					upper_4_bits	= (byte)(correlation_type & 0xf0);
+					lower_4_bits	= (byte)(correlation_type & 0x0f);
+					analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+					pos	+= 1;
+
+
+					//correlation_operator<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					correlation_operator	= data[pos];
+					analysis	+= "correlation_operator<1>:" + value;
+					analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+					pos	+= 1;
+
+
+					//offset<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					offset	= getStringToInt(value, false);
+					analysis	+= "offset<2>:" + value;
+					analysis	+= " =>" + offset + "\n";
+
+					pos	+= 2;
+
+
+					//[robust_flags<2>]
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					robust_flags	= getStringToInt(value, false);
+					analysis	+= "robust_flags<2>:" + value;
+					analysis	+= " =>";
+					if((robust_flags&0x1)!=0) {	//Early(0x1)
+						analysis	+= "Early(0x1), ";
+					}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+						analysis	+= "Split(0x2), ";
+					}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+						analysis	+= "IsIidIs(0x4), ";
+					}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+						analysis	+= "DontCheck(0x8), ";
+					}
+					analysis	+= "\n";
+
+					pos	+= 2;
+
+
+					//element_description<>
+					element_description_count	= 0;
+					while(data[pos]!=0x5b) {	//FC_END
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						element_description	= data[pos];
+						analysis	+= "element_description<>[" + element_description_count + "]:" + value;
+						analysis	+= " =>" + matchNdrType(element_description) + "\n";
+
+						pos	+= 1;
+						element_description_count	+= 1;
+					}
+
+					//FC_END
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					analysis	+= "FC_END:" + value + "\n";
+
+					pos	+= 1;
+				}else if(data[pos]==0x26 || data[pos]==0x29) {	//Nonconformant Strings
+					//string_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					string_type	= data[pos];
+					analysis	+= "string_type<1>:" + value;
+					if(string_type==0x26) {	//FC_CSTRING
+						analysis	+= " =>FC_CSTRING(0x26)\n";
+					}else {	//FC_WSTRING
+						analysis	+= " =>FC_WSTRING(0x29)\n";
+					}
+
+					pos	+= 1;
+
+
+					//FC_PAD
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					analysis	+= "FC_PAD:" + value + "\n";
+
+					pos	+= 1;
+
+
+					//string_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					string_size	= getStringToInt(value, false);
+					analysis	+= "string_size<2>:" + value;
+					analysis	+= " =>" + string_size + " bytes\n";
+
+					pos	+= 2;
+				}else if(data[pos]==0x22 || data[pos]==0x25) {	//Conformant Strings
+					//string_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					string_type	= data[pos];
+					analysis	+= "string_type<1>:" + value;
+					if(string_type==0x22) {	//FC_C_CSTRING
+						analysis	+= " =>FC_C_CSTRING(0x22)\n";
+					}else {	//FC_C_WSTRING
+						analysis	+= " =>FC_C_WSTRING(0x25)\n";
+					}
+
+					pos	+= 1;
+
+
+					if(data[pos]==0x44)	{	//FC_STRING_SIZED
+						//FC_STRING_SIZED
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_STRING_SIZED:" + value + "\n";
+
+						pos	+= 1;
+
+
+						//conformance_description<>
+						//correlation_type<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_type	= data[pos];
+						analysis	+= "correlation_type<1>:" + value;
+						upper_4_bits	= (byte)(correlation_type & 0xf0);
+						lower_4_bits	= (byte)(correlation_type & 0x0f);
+						analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+						pos	+= 1;
+
+
+						//correlation_operator<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_operator	= data[pos];
+						analysis	+= "correlation_operator<1>:" + value;
+						analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+						pos	+= 1;
+
+
+						//offset<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						offset	= getStringToInt(value, false);
+						analysis	+= "offset<2>:" + value;
+						analysis	+= " =>" + offset + "\n";
+
+						pos	+= 2;
+
+
+						//[robust_flags<2>]
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						robust_flags	= getStringToInt(value, false);
+						analysis	+= "robust_flags<2>:" + value;
+						analysis	+= " =>";
+						if((robust_flags&0x1)!=0) {	//Early(0x1)
+							analysis	+= "Early(0x1), ";
+						}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+							analysis	+= "Split(0x2), ";
+						}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+							analysis	+= "IsIidIs(0x4), ";
+						}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+							analysis	+= "DontCheck(0x8), ";
+						}
+						analysis	+= "\n";
+
+						pos	+= 2;
+					}else {
+						//FC_PAD
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_PAD:" + value + "\n";
+
+						pos	+= 1;
+					}
+				}else if(data[pos]==0x28 || data[pos]==0x24) {	//Structure Strings
+					//string_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					string_type	= data[pos];
+					analysis	+= "string_type<1>:" + value;
+					if(string_type==0x28) {	//FC_C_SSTRING
+						analysis	+= " =>FC_C_SSTRING(0x28)\n";
+					}else {	//FC_C_SSTRING
+						analysis	+= " =>FC_C_SSTRING(0x24)\n";
+					}
+
+					pos	+= 1;
+
+
+					//element_size<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					element_size	= getStringToInt(value, false);
+					analysis	+= "element_size<1>:" + value;
+					analysis	+= " =>" + element_size + "bytes \n";
+
+					pos	+= 1;
+
+
+					if(string_type==0x24) {
+						//FC_STRING_SIZED
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_STRING_SIZED:" + value + "\n";
+
+						pos	+= 1;
+
+
+						//FC_PAD
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_PAD:" + value + "\n";
+
+						pos	+= 1;
+
+
+						//conformance_description<>
+						//correlation_type<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_type	= data[pos];
+						analysis	+= "correlation_type<1>:" + value;
+						upper_4_bits	= (byte)(correlation_type & 0xf0);
+						lower_4_bits	= (byte)(correlation_type & 0x0f);
+						analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+						pos	+= 1;
+
+
+						//correlation_operator<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_operator	= data[pos];
+						analysis	+= "correlation_operator<1>:" + value;
+						analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+						pos	+= 1;
+
+
+						//offset<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						offset	= getStringToInt(value, false);
+						analysis	+= "offset<2>:" + value;
+						analysis	+= " =>" + offset + "\n";
+
+						pos	+= 2;
+
+
+						//[robust_flags<2>]
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						robust_flags	= getStringToInt(value, false);
+						analysis	+= "robust_flags<2>:" + value;
+						analysis	+= " =>";
+						if((robust_flags&0x1)!=0) {	//Early(0x1)
+							analysis	+= "Early(0x1), ";
+						}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+							analysis	+= "Split(0x2), ";
+						}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+							analysis	+= "IsIidIs(0x4), ";
+						}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+							analysis	+= "DontCheck(0x8), ";
+						}
+						analysis	+= "\n";
+
+						pos	+= 2;
+					}
+				}else if(data[pos]==0x15 || data[pos]==0x16 || data[pos]==0x17 || data[pos]==0x18 || data[pos]==0x19) {	//Simple Structure, Simple Structure with Pointers, Conformant Structure, Conformant Structure with Pointers, Conformant Varying Structure (with or without Pointers)
+					//structure_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					structure_type	= data[pos];
+					analysis	+= "structure_type<1>:" + value;
+					if(structure_type==0x15) {	//FC_STRUCT
+						analysis	+= " =>FC_STRUCT(0x15)\n";
+					}else if(structure_type==0x16){	//FC_PSTRUCT
+						analysis	+= " =>FC_PSTRUCT(0x16)\n";
+					}else if(structure_type==0x17){	//FC_CSTRUCT
+						analysis	+= " =>FC_CSTRUCT(0x17)\n";
+					}else if(structure_type==0x18){	//FC_CPSTRUCT
+						analysis	+= " =>FC_CPSTRUCT(0x18)\n";
+					}else if(structure_type==0x19){	//FC_CVSTRUCT
+						analysis	+= " =>FC_CSTRUCT(0x19)\n";
+					}
+
+					pos	+= 1;
+
+
+					//alignment<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					alignment	= data[pos];
+					analysis	+= "alignment<1>:" + value;
+					analysis	+= " =>" + alignment + "\n";
+
+					pos	+= 1;
+
+
+					//memory_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					memory_size	= getStringToInt(value, false);
+					analysis	+= "memory_size<2>:" + value;
+					analysis	+= " =>" + memory_size + " bytes\n";
+
+					pos	+= 2;
+
+
+					if(structure_type==0x17 || structure_type==0x18 || structure_type==0x19) {	//FC_CSTRUCT, FC_CPSTRUCT, FC_CVSTRUCT
+						//offset_to_array_description<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						offset_to_array_description	= getStringToInt(value, false);
+						analysis	+= "offset_to_array_description<2>:" + value;
+						analysis	+= " =>" + offset_to_array_description + "\n";
+
+						pos	+= 2;
+					}
+
+					if(structure_type==0x16 || structure_type==0x18 || structure_type==0x19){	//FC_PSTRUCT, FC_CPSTRUCT, FC_CVSTRUCT
+						//pointer_layout<>
 						if(data[pos]==0x4b) {	//[pointer_layout<>]
 							//FC_PP
 							value	= "";
@@ -11261,54 +12789,615 @@ public class ApplicationController implements Initializable {
 
 							pos	+= 1;
 						}
+					}
 
+					if(structure_type==0x15 || structure_type==0x16 || structure_type==0x17 || structure_type==0x18) {	//FC_STRUCT, FC_PSTRUCT, FC_CSTRUCT, FC_CPSTRUCT
+						//member_layout<>
+						member_layout_index	= 0;
 
-						//element_description<>
 						while(data[pos]!=0x5b) {	//FC_END
 							value	= "";
 							value	+= String.format("%02X", data[pos]).toUpperCase();
-							element_description	= data[pos];
-							analysis	+= "element_description<>:" + value;
-							if(element_description==0x1) {	//FC_BYTE
-								analysis	+= " =>FC_BYTE(0x1)\n";
-							}else if(element_description==0x2) {	//FC_CHAR
-								analysis	+= " =>FC_CHAR(0x2)\n";
-							}else if(element_description==0x3) {	//FC_SMALL
-								analysis	+= " =>FC_SMALL(0x3)\n";
-							}else if(element_description==0x4) {	//FC_USMALL
-								analysis	+= " =>FC_USMALL(0x4)\n";
-							}else if(element_description==0x5) {	//FC_WCHAR
-								analysis	+= " =>FC_WCHAR(0x5)\n";
-							}else if(element_description==0x6) {	//FC_SHORT
-								analysis	+= " =>FC_SHORT(0x6)\n";
-							}else if(element_description==0x7) {	//FC_USHORT
-								analysis	+= " =>FC_USHORT(0x7)\n";
-							}else if(element_description==0x8) {	//FC_LONG
-								analysis	+= " =>FC_LONG(0x8)\n";
-							}else if(element_description==0x9) {	//FC_ULONG
-								analysis	+= " =>FC_ULONG(0x9)\n";
-							}else if(element_description==0xa) {	//FC_FLOAT
-								analysis	+= " =>FC_FLOAT(0xa)\n";
-							}else if(element_description==0xb) {	//FC_HYPER
-								analysis	+= " =>FC_HYPER(0xb)\n";
-							}else if(element_description==0xc) {	//FC_DOUBLE
-								analysis	+= " =>FC_DOUBLE(0xc)\n";
-							}else if(element_description==0xd) {	//FC_ENUM16
-								analysis	+= " =>FC_ENUM16(0xd)\n";
-							}else if(element_description==0xe) {	//FC_ENUM32
-								analysis	+= " =>FC_ENUM32(0xe)\n";
-							}else if(element_description==0x10) {	//FC_ERROR_STATUS_T
-								analysis	+= " =>FC_ERROR_STATUS_T(0x10)\n";
-							}else if(element_description==0xb8) {	//FC_INT3264
-								analysis	+= " =>FC_INT3264(0xb8)\n";
-							}else if(element_description==0xb9) {	//FC_UINT3264
-								analysis	+= " =>FC_UINT3264(0xb9)\n";
-							}else {
-								analysis	+= " =>unknown type\n";
-							}
+							member_layout	= data[pos];
+							analysis	+= "member_layout<>[" + member_layout_index + "]:" + value;
+							analysis	+= " =>" + matchNdrType(member_layout) + "\n";
 
 							pos	+= 1;
+							member_layout_index	+= 1;
+
+
+							if(member_layout==0x4c) {	//FC_EMBEDDED_COMPLEX
+								//FC_EMBEDDED_COMPLEX
+								//memory_pad<1>
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "memory_pad<1>:" + value + "\n";
+
+								pos	+= 1;
+								member_layout_index	+= 1;
+
+
+								//offset_to_description<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_description	= getStringToInt(value, false);
+								analysis	+= "offset_to_description<2>:" + value;
+								analysis	+= " =>" + offset_to_description + "\n";
+
+								pos	+= 2;
+								member_layout_index	+= 2;
+							}
 						}
+					}else if(structure_type==0x19) {	//FC_CVSTRUCT
+						//layout<>
+						layout_index	= 0;
+
+						while(data[pos]!=0x5b) {	//FC_END
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							layout	= data[pos];
+							analysis	+= "layout<>[" + layout_index + "]:" + value;
+							analysis	+= " =>" + matchNdrType(layout) + "\n";
+
+							pos	+= 1;
+							layout_index	+= 1;
+
+
+							if(layout==0x4c) {	//FC_EMBEDDED_COMPLEX
+								//FC_EMBEDDED_COMPLEX
+								//memory_pad<1>
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "memory_pad<1>:" + value + "\n";
+
+								pos	+= 1;
+								layout_index	+= 1;
+
+
+								//offset_to_description<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_description	= getStringToInt(value, false);
+								analysis	+= "offset_to_description<2>:" + value;
+								analysis	+= " =>" + offset_to_description + "\n";
+
+								pos	+= 2;
+								layout_index	+= 2;
+							}
+						}
+					}
+
+					//FC_END
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					analysis	+= "FC_END:" + value + "\n";
+
+					pos	+= 1;
+				}else if(data[pos]==0xb1) {	//Hard Structure
+					//structure_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					structure_type	= data[pos];
+					analysis	+= "structure_type<1>:" + value;
+					analysis	+= " =>FC_HARD_STRUCT(0xb1)\n";
+
+					pos	+= 1;
+
+
+					//alignment<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					alignment	= data[pos];
+					analysis	+= "alignment<1>:" + value;
+					analysis	+= " =>" + alignment + "\n";
+
+					pos	+= 1;
+
+
+					//memory_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					memory_size	= getStringToInt(value, false);
+					analysis	+= "memory_size<2>:" + value;
+					analysis	+= " =>" + memory_size + " bytes\n";
+
+					pos	+= 2;
+
+
+					//reserved<4>
+					value	= "";
+					for(int i=pos+4-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					analysis	+= "reserved<4>:" + value + "\n";
+
+					pos	+= 4;
+
+
+					//enum_offset<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					enum_offset	= getStringToInt(value, false);
+					analysis	+= "enum_offset<2>:" + value;
+					analysis	+= " =>" + enum_offset + "\n";
+
+					pos	+= 2;
+
+
+					//copy_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					copy_size	= getStringToInt(value, false);
+					analysis	+= "copy_size<2>:" + value;
+					analysis	+= " =>" + copy_size + " bytes\n";
+
+					pos	+= 2;
+
+
+					//mem_copy_incr<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					mem_copy_incr	= getStringToInt(value, false);
+					analysis	+= "mem_copy_incr<2>:" + value;
+					analysis	+= " =>" + mem_copy_incr + " bytes\n";
+
+					pos	+= 2;
+
+
+					//union_description_offset<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					union_description_offset	= getStringToInt(value, false);
+					analysis	+= "union_description_offset<2>:" + value;
+					analysis	+= " =>" + union_description_offset + "\n";
+
+					pos	+= 2;
+
+
+					//member_layout<>
+					member_layout_index	= 0;
+
+					while(data[pos]!=0x5b) {	//FC_END
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						member_layout	= data[pos];
+						analysis	+= "member_layout<>[" + member_layout_index + "]:" + value;
+						analysis	+= " =>" + matchNdrType(member_layout) + "\n";
+
+						pos	+= 1;
+						member_layout_index	+= 1;
+
+
+						if(member_layout==0x4c) {	//FC_EMBEDDED_COMPLEX
+							//FC_EMBEDDED_COMPLEX
+							//memory_pad<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							analysis	+= "memory_pad<1>:" + value + "\n";
+
+							pos	+= 1;
+							member_layout_index	+= 1;
+
+
+							//offset_to_description<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							offset_to_description	= getStringToInt(value, false);
+							analysis	+= "offset_to_description<2>:" + value;
+							analysis	+= " =>" + offset_to_description + "\n";
+
+							pos	+= 2;
+							member_layout_index	+= 2;
+						}
+					}
+
+
+					//FC_END
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					analysis	+= "FC_END:" + value + "\n";
+
+					pos	+= 1;
+				}else if(data[pos]==0x1a) {	//Complex Structure
+					//structure_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					structure_type	= data[pos];
+					analysis	+= "structure_type<1>:" + value;
+					analysis	+= " =>FC_BOGUS_STRUCT(0x1a)\n";
+
+					pos	+= 1;
+
+
+					//alignment<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					alignment	= data[pos];
+					analysis	+= "alignment<1>:" + value;
+					analysis	+= " =>" + alignment + "\n";
+
+					pos	+= 1;
+
+
+					//memory_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					memory_size	= getStringToInt(value, false);
+					analysis	+= "memory_size<2>:" + value;
+					analysis	+= " =>" + memory_size + " bytes\n";
+
+					pos	+= 2;
+
+
+					//offset_to_conformant_array_description<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					offset_to_conformant_array_description	= getStringToInt(value, false);
+					analysis	+= "offset_to_conformant_array_description<2>:" + value;
+					analysis	+= " =>" + offset_to_conformant_array_description + "\n";
+
+					pos	+= 2;
+
+
+					//offset_to_pointer_layout<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					offset_to_pointer_layout	= getStringToInt(value, false);
+					analysis	+= "offset_to_pointer_layout<2>:" + value;
+					analysis	+= " =>" + offset_to_pointer_layout + "\n";
+
+					pos	+= 2;
+
+
+					//member_layout<>
+					member_layout_index	= 0;
+
+					while(data[pos]!=0x5b) {	//FC_END
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						member_layout	= data[pos];
+						analysis	+= "member_layout<>[" + member_layout_index + "]:" + value;
+						analysis	+= " =>" + matchNdrType(member_layout) + "\n";
+
+						pos	+= 1;
+						member_layout_index	+= 1;
+
+
+						if(member_layout==0x4c) {	//FC_EMBEDDED_COMPLEX
+							//FC_EMBEDDED_COMPLEX
+							//memory_pad<1>
+							value	= "";
+							value	+= String.format("%02X", data[pos]).toUpperCase();
+							analysis	+= "memory_pad<1>:" + value + "\n";
+
+							pos	+= 1;
+							member_layout_index	+= 1;
+
+
+							//offset_to_description<2>
+							value	= "";
+							for(int i=pos+2-1; i>=pos; i--){
+								value	+= String.format("%02X", data[i]).toUpperCase();
+							}
+							offset_to_description	= getStringToInt(value, false);
+							analysis	+= "offset_to_description<2>:" + value;
+							analysis	+= " =>" + offset_to_description + "\n";
+
+							pos	+= 2;
+							member_layout_index	+= 2;
+						}
+					}
+
+
+					//FC_END
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					analysis	+= "FC_END:" + value + "\n";
+
+					pos	+= 1;
+
+
+					//pointer_layout<>
+					if(data[pos]==0x4b) {	//[pointer_layout<>]
+						//FC_PP
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_PP:" + value + "\n";
+
+						pos	+= 1;
+
+
+						//FC_PAD
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						analysis	+= "FC_PAD:" + value + "\n";
+
+						pos	+= 1;
+
+
+						//{ pointer_instance_layout<> }*
+						while(data[pos]==0x46 || data[pos]==0x47 || data[pos]==0x48) {
+							analysis	+= "pointer_instance_layout<>[" + pointer_instance_layout_count + "]\n";
+
+							if(data[pos]==0x46) {	//FC_NO_REPEAT
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_NO_REPEAT:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//FC_PAD
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_PAD:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//pointer_instance<8>
+								//offset_to_pointer_in_memory<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_pointer_in_memory	= getStringToInt(value, false);
+								analysis	+= "offset_to_pointer_in_memory<2>:" + value;
+								analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+
+								pos	+= 2;
+
+
+								//offset_to_pointer_in_buffer<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_pointer_in_buffer	= getStringToInt(value, false);
+								analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
+								analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+
+								pos	+= 2;
+
+
+								//pointer_description<4>
+								value	= "";
+								for(int i=pos+4-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								analysis	+= "pointer_description<4>:" + value + "\n";
+
+								pos	+= 4;
+							}else if(data[pos]==0x47) {	//FC_FIXED_REPEAT
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_FIXED_REPEAT:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//FC_PAD
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_PAD:" + value + "\n";
+
+								pos	+= 1;
+
+
+								//iterations<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								iterations	= getStringToInt(value, false);
+								analysis	+= "iterations<2>:" + value;
+								analysis	+= " =>" + iterations + "\n";
+
+								pos	+= 2;
+
+
+								//increment<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								increment	= getStringToInt(value, false);
+								analysis	+= "increment<2>:" + value;
+								analysis	+= " =>" + increment + "\n";
+
+								pos	+= 2;
+
+
+								//offset_to_array<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_array	= getStringToInt(value, false);
+								analysis	+= "offset_to_array<2>:" + value;
+								analysis	+= " =>" + offset_to_array + "\n";
+
+								pos	+= 2;
+
+
+								//number_of_pointers<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								number_of_pointers	= getStringToInt(value, false);
+								analysis	+= "number_of_pointers<2>:" + value;
+								analysis	+= " =>" + number_of_pointers + "\n";
+
+								pos	+= 2;
+
+
+								for(int j=0; j<number_of_pointers; j++) {
+									//pointer_instance<8>
+									analysis	+= "pointer_instance<8>[" + j + "]\n";
+
+									//offset_to_pointer_in_memory<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_memory	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+
+									pos	+= 2;
+
+
+									//offset_to_pointer_in_buffer<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_buffer	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+
+									pos	+= 2;
+
+
+									//pointer_description<4>
+									value	= "";
+									for(int i=pos+4-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									analysis	+= "pointer_description<4>:" + value + "\n";
+
+									pos	+= 4;
+								}
+							}else if(data[pos]==0x48) {	//FC_VARIABLE_REPEAT
+								value	= "";
+								value	+= String.format("%02X", data[pos]).toUpperCase();
+								analysis	+= "FC_VARIABLE_REPEAT:" + value + "\n";
+
+								pos	+= 1;
+
+
+								if(data[pos]==0x49) {	//FC_FIXED_OFFSET
+									value	= "";
+									value	+= String.format("%02X", data[pos]).toUpperCase();
+									analysis	+= "FC_FIXED_OFFSET:" + value + "\n";
+
+									pos	+= 1;
+								}else if(data[pos]==0x4a) {	//FC_VARIABLE_OFFSET
+									value	= "";
+									value	+= String.format("%02X", data[pos]).toUpperCase();
+									analysis	+= "FC_VARIABLE_OFFSET:" + value + "\n";
+
+									pos	+= 1;
+								}else {	//unknown
+									value	= "";
+									value	+= String.format("%02X", data[pos]).toUpperCase();
+									analysis	+= "unknown:" + value + "\n";
+
+									pos	+= 1;
+								}
+
+
+								//increment<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								increment	= getStringToInt(value, false);
+								analysis	+= "increment<2>:" + value;
+								analysis	+= " =>" + increment + "\n";
+
+								pos	+= 2;
+
+
+								//offset_to_array<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								offset_to_array	= getStringToInt(value, false);
+								analysis	+= "offset_to_array<2>:" + value;
+								analysis	+= " =>" + offset_to_array + "\n";
+
+								pos	+= 2;
+
+
+								//number_of_pointers<2>
+								value	= "";
+								for(int i=pos+2-1; i>=pos; i--){
+									value	+= String.format("%02X", data[i]).toUpperCase();
+								}
+								number_of_pointers	= getStringToInt(value, false);
+								analysis	+= "number_of_pointers<2>:" + value;
+								analysis	+= " =>" + number_of_pointers + "\n";
+
+								pos	+= 2;
+
+
+								for(int j=0; j<number_of_pointers; j++) {
+									//pointer_instance<8>
+									analysis	+= "pointer_instance<8>[" + j + "]\n";
+
+									//offset_to_pointer_in_memory<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_memory	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+
+									pos	+= 2;
+
+
+									//offset_to_pointer_in_buffer<2>
+									value	= "";
+									for(int i=pos+2-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									offset_to_pointer_in_buffer	= getStringToInt(value, false);
+									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+
+									pos	+= 2;
+
+
+									//pointer_description<4>
+									value	= "";
+									for(int i=pos+4-1; i>=pos; i--){
+										value	+= String.format("%02X", data[i]).toUpperCase();
+									}
+									analysis	+= "pointer_description<4>:" + value + "\n";
+
+									pos	+= 4;
+								}
+							}
+
+							pointer_instance_layout_count++;
+						}
+
 
 						//FC_END
 						value	= "";
@@ -11316,40 +13405,199 @@ public class ApplicationController implements Initializable {
 						analysis	+= "FC_END:" + value + "\n";
 
 						pos	+= 1;
-					}else if(data[pos]==0x1b) {	//Conformant Array
-						//FC_CARRAY
+					}
+				}else if(data[pos]==0x2a) {	//Encapsulated Unions
+					//union_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					union_type	= data[pos];
+					analysis	+= "union_type<1>:" + value;
+					analysis	+= " =>FC_ENCAPSULATED_UNION(0x2a)\n";
+
+					pos	+= 1;
 
 
-					}else if(data[pos]==0x1c) {	//Conformant Varying Array
-						//FC_CVARRAY
+					//switch_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					switch_type	= data[pos];
+					upper_4_bits	= (byte)(switch_type & 0xf0);
+					lower_4_bits	= (byte)(switch_type & 0x0f);
+					analysis	+= "switch_type<1>:" + value;
+					analysis	+= " =>memory_increment:" + upper_4_bits + ", switch_type:" + lower_4_bits + "\n";
+
+					pos	+= 1;
 
 
-					}else if(data[pos]==0x1f || data[pos]==0x20) {	//Varying Array
-						//FC_SMVARRAY
-						//FC_LGVARRAY
+					//memory_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					memory_size	= getStringToInt(value, false);
+					analysis	+= "memory_size<2>:" + value;
+					analysis	+= " =>" + memory_size + " bytes\n";
 
-					}else if(data[pos]==0x21) {	//Complex Arrays
-						//FC_BOGUS_ARRAY
+					pos	+= 2;
 
 
+					//union_arm_selector<>
+					//union_arms<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					union_arms	= getStringToInt(value, false);
+					union_alignment	= (union_arms & 0xf000) >>> 12;
+					arm_counter	= (union_arms &0xfff);
+					analysis	+= "union_arms<2>:" + value;
+					analysis	+= " =>alignment:" + union_alignment + "arm_counter:" + arm_counter +"\n";
+
+					pos	+= 2;
+
+
+					for(int j=0; j<arm_counter; j++) {
+						//arm_case_value<4>
+						value	= "";
+						for(int i=pos+4-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						arm_case_value	= getStringToInt(value, false);
+						analysis	+= "arm_case_value<4>[" + j + "]:" + value;
+						analysis	+= " =>" + arm_case_value + "\n";
+
+						pos	+= 4;
+
+
+						//offset_to_arm_description<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						offset_to_arm_description	= getStringToInt(value, false);
+						analysis	+= "offset_to_arm_description<2>[" + j + "]:" + value;
+						if((offset_to_arm_description&0xff00)==0x8000) {
+							//FC_MAGIC_UNION_BYTE
+							type	= (byte)(offset_to_arm_description&0xff);
+							analysis	+= " =>FC_MAGIC_UNION_BYTE(0x80), " + matchNdrType(type) + "\n";
+						}else {
+							analysis	+= " =>" + offset_to_arm_description + "\n";
+						}
+
+						pos	+= 2;
 					}
 
 
+					//default_arm_description<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					default_arm_description	= getStringToInt(value, false);
+					analysis	+= "default_arm_description<2>:" + value;
+					if(default_arm_description==0) {
+						analysis	+= " =>empty default\n";
+					}else if(default_arm_description==0xffff) {
+						analysis	+= " =>no default\n";
+					}else if((default_arm_description&0xff00)==0x8000) {
+						//FC_MAGIC_UNION_BYTE
+						type	= (byte)(default_arm_description&0xff);
+						analysis	+= " =>FC_MAGIC_UNION_BYTE(0x80), " + matchNdrType(type) + "\n";
+					}else {
+						analysis	+= " =>" + default_arm_description + "\n";
+					}
+
+					pos	+= 2;
+				}else if(data[pos]==0x2b) {	//Nonencapsulated Unions
+					//union_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					union_type	= data[pos];
+					analysis	+= "union_type<1>:" + value;
+					analysis	+= " =>FC_NON_ENCAPSULATED_UNION(0x2b)\n";
+
+					pos	+= 1;
 
 
+					//switch_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					switch_type	= data[pos];
+					upper_4_bits	= (byte)(switch_type & 0xf0);
+					lower_4_bits	= (byte)(switch_type & 0x0f);
+					analysis	+= "switch_type<1>:" + value;
+					analysis	+= " =>memory_increment:" + upper_4_bits + ", switch_type:" + lower_4_bits + "\n";
+
+					pos	+= 1;
 
 
+					//switch_is_description<>
+					//correlation_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					correlation_type	= data[pos];
+					analysis	+= "correlation_type<1>:" + value;
+					upper_4_bits	= (byte)(correlation_type & 0xf0);
+					lower_4_bits	= (byte)(correlation_type & 0x0f);
+					analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+					pos	+= 1;
 
 
+					//correlation_operator<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					correlation_operator	= data[pos];
+					analysis	+= "correlation_operator<1>:" + value;
+					analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+					pos	+= 1;
 
 
+					//offset<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					offset	= getStringToInt(value, false);
+					analysis	+= "offset<2>:" + value;
+					analysis	+= " =>" + offset + "\n";
+
+					pos	+= 2;
 
 
+					//[robust_flags<2>]
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					robust_flags	= getStringToInt(value, false);
+					analysis	+= "robust_flags<2>:" + value;
+					analysis	+= " =>";
+					if((robust_flags&0x1)!=0) {	//Early(0x1)
+						analysis	+= "Early(0x1), ";
+					}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+						analysis	+= "Split(0x2), ";
+					}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+						analysis	+= "IsIidIs(0x4), ";
+					}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+						analysis	+= "DontCheck(0x8), ";
+					}
+					analysis	+= "\n";
+
+					pos	+= 2;
 
 
+					//offset_to_size_and_arm_description<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					offset_to_size_and_arm_description	= getStringToInt(value, false);
+					analysis	+= "offset_to_size_and_arm_description<2>:" + value;
+					analysis	+= " =>" + offset_to_size_and_arm_description + "\n";
 
-
-
+					pos	+= 2;
 				}
 			}else if(transferSyntaxFlag==2) {	// NDR64
 
@@ -11392,9 +13640,7 @@ public class ApplicationController implements Initializable {
 		int transferSyntaxFlag	= 0;	// 0:unknown 1:NDR 2:NDR64
 		int dispatchTableCount	= 0;
 		ArrayList<Integer> procedureFormatStringOffsetTable	= null;
-		ArrayList<Integer> typeFormatStringOffsetTable = new ArrayList<>(new TreeSet<>());
-		typeFormatStringOffsetTable.add(0);
-		typeFormatStringOffsetTable.add(2);
+		ArrayList<Integer> typeFormatStringOffsetTable = null;
 
 
 		if(magicNumber.equals("010B")) {	//PE32
@@ -11404,6 +13650,12 @@ public class ApplicationController implements Initializable {
 			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
 
 			for(int j=0; j<midlSyntaxInfoCount; j++) {
+				procedureFormatStringOffsetTable	= null;
+				typeFormatStringOffsetTable = new ArrayList<>();
+				typeFormatStringOffsetTable.add(0);
+				typeFormatStringOffsetTable.add(2);
+
+
 				//MIDL_SYNTAX_INFO
 				name		= "MIDL_SYNTAX_INFO[" + j + "]";
 				rawAddr		= startSectionRawAddr + pos + 0x50*j;
@@ -11453,6 +13705,8 @@ public class ApplicationController implements Initializable {
 				}else {	// unknown
 					transferSyntaxFlag	= 0;
 				}
+
+				MIDL_SYNTAX_INFO.setName(MIDL_SYNTAX_INFO.getName()+":"+tmpStr);
 
 
 				//0x14	unsigned int	Padding
