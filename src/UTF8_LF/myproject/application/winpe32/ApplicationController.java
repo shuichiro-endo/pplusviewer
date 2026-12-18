@@ -8469,7 +8469,7 @@ public class ApplicationController implements Initializable {
 		ArrayList<Integer> procedureFormatStringOffsetTable	= null;
 		ArrayList<Integer> typeFormatStringOffsetTable = new ArrayList<>();
 		typeFormatStringOffsetTable.add(0);
-		typeFormatStringOffsetTable.add(2);
+//		typeFormatStringOffsetTable.add(2);
 		String tmpStr	= "";
 		int midlSyntaxInfoCount	= 0;
 
@@ -8524,6 +8524,10 @@ public class ApplicationController implements Initializable {
 			MIDL_STUBLESS_PROXY_INFOItem.getChildren().add(pStubDescItem);
 
 			pStubDescPos	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize && typeFormatStringOffsetTable != null) {
+				//MIDL_STUB_DESC作成
+				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
+			}
 
 
 			//0x08	PFORMAT_STRING	ProcFormatString
@@ -8585,6 +8589,11 @@ public class ApplicationController implements Initializable {
 				procedureFormatStringOffsetTable	= makeFmtStringOffsetTable(FormatStringOffsetItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2, dispatchTableCount);
 			}
 
+			if(ProcFormatStringPos>0 && ProcFormatStringPos<dataSize && procedureFormatStringOffsetTable!=null) {
+				//MIDL_PROC_FORMAT_STRING作成
+				makeMidlProcFormatString(ProcFormatStringItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, ProcFormatStringPos, dispatchTableCount, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, transferSyntaxFlag);
+			}
+
 
 			//0x18	 PRPC_SYNTAX_IDENTIFIER	pTransferSyntax
 			name	= "pTransferSyntax";
@@ -8616,24 +8625,6 @@ public class ApplicationController implements Initializable {
 				//RPC_SYNTAX_IDENTIFIER作成
 				tmpStr	= makeRpcSyntaxIdentifire(pTransferSyntaxItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 				pTransferSyntax.setAnalysis(pTransferSyntax.getAnalysis() + tmpStr);
-
-				if(tmpStr.contains("8A885D04-1CEB-11C9-9FE8-08002B104860")) {	// NDR
-					transferSyntaxFlag	= 1;
-				}else if(tmpStr.contains("71710533-BEBA-4937-8319-B5DBEF9CCC36")) {	// NDR64
-					transferSyntaxFlag	= 2;
-				}else {	// unknown
-					transferSyntaxFlag	= 0;
-				}
-			}
-
-			if(ProcFormatStringPos>0 && ProcFormatStringPos<dataSize && procedureFormatStringOffsetTable!=null) {
-				//MIDL_PROC_FORMAT_STRING作成
-				makeMidlProcFormatString(ProcFormatStringItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, ProcFormatStringPos, dispatchTableCount, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, transferSyntaxFlag);
-			}
-
-			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize && typeFormatStringOffsetTable != null) {
-				//MIDL_STUB_DESC作成
-				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
 			}
 
 
@@ -8728,7 +8719,7 @@ public class ApplicationController implements Initializable {
 		ArrayList<Integer> procedureFormatStringOffsetTable	= null;
 		ArrayList<Integer> typeFormatStringOffsetTable = new ArrayList<>();
 		typeFormatStringOffsetTable.add(0);
-		typeFormatStringOffsetTable.add(2);
+//		typeFormatStringOffsetTable.add(2);
 		String tmpStr	= "";
 		int midlSyntaxInfoCount	= 0;
 
@@ -8783,6 +8774,10 @@ public class ApplicationController implements Initializable {
 			MIDL_SERVER_INFOItem.getChildren().add(pStubDescItem);
 
 			pStubDescPos	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize) {
+				//MIDL_STUB_DESC作成
+				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
+			}
 
 
 			//0x08	const SERVER_ROUTINE *	DispatchTable
@@ -8876,6 +8871,11 @@ public class ApplicationController implements Initializable {
 				procedureFormatStringOffsetTable	= makeFmtStringOffsetTable(FmtStringOffsetItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2, dispatchTableCount);
 			}
 
+			if(ProcStringPos>0 && ProcStringPos<dataSize && procedureFormatStringOffsetTable!=null) {
+				//MIDL_PROC_FORMAT_STRING作成
+				makeMidlProcFormatString(ProcStringItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, ProcStringPos, dispatchTableCount, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, transferSyntaxFlag);
+			}
+
 
 			//0x20	 const STUB_THUNK *	ThunkTable
 			name	= "ThunkTable";
@@ -8933,24 +8933,6 @@ public class ApplicationController implements Initializable {
 				//RPC_SYNTAX_IDENTIFIER作成
 				tmpStr	= makeRpcSyntaxIdentifire(pTransferSyntaxItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 				pTransferSyntax.setAnalysis(pTransferSyntax.getAnalysis() + tmpStr);
-
-				if(tmpStr.contains("8A885D04-1CEB-11C9-9FE8-08002B104860")) {	// NDR
-					transferSyntaxFlag	= 1;
-				}else if(tmpStr.contains("71710533-BEBA-4937-8319-B5DBEF9CCC36")) {	// NDR64
-					transferSyntaxFlag	= 2;
-				}else {	// unknown
-					transferSyntaxFlag	= 0;
-				}
-			}
-
-			if(ProcStringPos>0 && ProcStringPos<dataSize && procedureFormatStringOffsetTable!=null) {
-				//MIDL_PROC_FORMAT_STRING作成
-				makeMidlProcFormatString(ProcStringItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, ProcStringPos, dispatchTableCount, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, transferSyntaxFlag);
-			}
-
-			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize) {
-				//MIDL_STUB_DESC作成
-				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
 			}
 
 
@@ -10630,7 +10612,7 @@ public class ApplicationController implements Initializable {
 			}
 
 			//size更新
-			MIDL_TYPE_FORMAT_STRING.setSize(String.format("%08X", sizeCount).toUpperCase());
+//			MIDL_TYPE_FORMAT_STRING.setSize(String.format("%08X", sizeCount).toUpperCase());
 		}
 	}
 
@@ -10873,7 +10855,7 @@ public class ApplicationController implements Initializable {
 			result	+= "FC_TOP_LEVEL_CONFORMANCE(0x20)";
 		}else if(type==0x40) {	//FC_CONSTANT_CONFORMANCE
 			result	+= "FC_CONSTANT_CONFORMANCE(0x40)";
-		}else if(type==0x80) {	//
+		}else if(type==0x80) {	//FC_TOP_LEVEL_MULTID_CONFORMANCE
 			result	+= "FC_TOP_LEVEL_MULTID_CONFORMANCE(0x80)";
 		}else {
 			result	+= "unknown type";
@@ -11028,6 +11010,8 @@ public class ApplicationController implements Initializable {
 			result	+= "FC64_RANGE(0xa4)";
 		}else if(type==0xa5) {	//FC64_PAD
 			result	+= "FC64_PAD(0xa5)";
+		}else {
+			result	+= "unknown type";
 		}
 
 		return result;
@@ -13653,7 +13637,7 @@ public class ApplicationController implements Initializable {
 				procedureFormatStringOffsetTable	= null;
 				typeFormatStringOffsetTable = new ArrayList<>();
 				typeFormatStringOffsetTable.add(0);
-				typeFormatStringOffsetTable.add(2);
+//				typeFormatStringOffsetTable.add(2);
 
 
 				//MIDL_SYNTAX_INFO
