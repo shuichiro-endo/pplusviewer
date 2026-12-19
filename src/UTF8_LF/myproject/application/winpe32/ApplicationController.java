@@ -8524,10 +8524,6 @@ public class ApplicationController implements Initializable {
 			MIDL_STUBLESS_PROXY_INFOItem.getChildren().add(pStubDescItem);
 
 			pStubDescPos	= (int)(vl-imageBaseAddress)-startSectionRVA;
-			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize && typeFormatStringOffsetTable != null) {
-				//MIDL_STUB_DESC作成
-				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
-			}
 
 
 			//0x08	PFORMAT_STRING	ProcFormatString
@@ -8592,6 +8588,11 @@ public class ApplicationController implements Initializable {
 			if(ProcFormatStringPos>0 && ProcFormatStringPos<dataSize && procedureFormatStringOffsetTable!=null) {
 				//MIDL_PROC_FORMAT_STRING作成
 				makeMidlProcFormatString(ProcFormatStringItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, ProcFormatStringPos, dispatchTableCount, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, transferSyntaxFlag);
+			}
+
+			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize && typeFormatStringOffsetTable != null) {
+				//MIDL_STUB_DESC作成
+				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
 			}
 
 
@@ -8774,10 +8775,6 @@ public class ApplicationController implements Initializable {
 			MIDL_SERVER_INFOItem.getChildren().add(pStubDescItem);
 
 			pStubDescPos	= (int)(vl-imageBaseAddress)-startSectionRVA;
-			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize) {
-				//MIDL_STUB_DESC作成
-				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
-			}
 
 
 			//0x08	const SERVER_ROUTINE *	DispatchTable
@@ -8874,6 +8871,11 @@ public class ApplicationController implements Initializable {
 			if(ProcStringPos>0 && ProcStringPos<dataSize && procedureFormatStringOffsetTable!=null) {
 				//MIDL_PROC_FORMAT_STRING作成
 				makeMidlProcFormatString(ProcStringItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, ProcStringPos, dispatchTableCount, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, transferSyntaxFlag);
+			}
+
+			if(pStubDescPos>0 && pStubDescPos+0x98<=dataSize) {
+				//MIDL_STUB_DESC作成
+				makeMidlStubDesc(pStubDescItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pStubDescPos, typeFormatStringOffsetTable, transferSyntaxFlag);
 			}
 
 
@@ -9749,7 +9751,7 @@ public class ApplicationController implements Initializable {
 
 
 				//0xXX	unsigned char Format[PROC_FORMAT_STRING_SIZE]
-				name	= "Format["+ procOffsetTable.get(j) +"]";
+				name	= "ProcFormat["+ procOffsetTable.get(j) +"]";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
 				rva		+= beforesize;
@@ -9771,6 +9773,8 @@ public class ApplicationController implements Initializable {
 				TreeItem<WinPE32TreeTableRecord> FormatItem	= new TreeItem<>(Format);
 //				FormatItem.setExpanded(true);
 				MIDL_PROC_FORMAT_STRING_1Item.getChildren().add(FormatItem);
+
+				MIDL_PROC_FORMAT_STRING_1.setName(MIDL_PROC_FORMAT_STRING_1.getName()+":"+name);
 
 				//ProcedureFormatStringを分析する
 				ret	= analyzeProcedureFormatString(Format, data, dataSize, offset, typeFormatStringOffsetTable, transferSyntaxFlag);
@@ -10398,7 +10402,7 @@ public class ApplicationController implements Initializable {
 						type_offset	= getStringToInt(value, false);
 						typeFormatStringOffsetTable.add(type_offset);
 						analysis	+= "type_offset<2>:" + value;
-						analysis	+= " =>" + type_offset + "\n";
+						analysis	+= " =>" + type_offset + "=> TypeFormat["+ type_offset + "]\n";
 
 						pos	+= 2;
 					}
@@ -10515,8 +10519,13 @@ public class ApplicationController implements Initializable {
 
 
 		//保存用
-		ArrayList<Integer> typeOffsetTable	= new ArrayList<>(new TreeSet<>(typeFormatStringOffsetTable));
-		int typeOffsetTableCount			= typeOffsetTable.size();
+		ArrayList<Integer> typeOffsetTableBase	= new ArrayList<>(new TreeSet<>(typeFormatStringOffsetTable));
+		ArrayList<Integer> typeOffsetTableSearch	= null;
+		ArrayList<Integer> typeOffsetTable	= null;
+		int typeOffsetTableBaseCount		= typeOffsetTableBase.size();
+		int typeOffsetTableSearchCount		= 0;
+		int typeOffsetTableCount			= 0;
+		int basePos		= pos;
 		int ret			= 0;
 		int sizeCount	= 0;
 
@@ -10524,6 +10533,23 @@ public class ApplicationController implements Initializable {
 
 
 		}else if(magicNumber.equals("020B")){	//PE32+
+			//TypeFormatStringのオフセットを取得する
+			for(int i=0; i<typeOffsetTableBaseCount; i++) {
+				typeOffsetTableSearch	= new ArrayList<>();
+
+				ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+typeOffsetTableBase.get(i), transferSyntaxFlag, typeOffsetTableSearch);
+
+				typeOffsetTableSearchCount	= typeOffsetTableSearch.size();
+				for(int j=0; j<typeOffsetTableSearchCount; j++) {
+					typeFormatStringOffsetTable.add(typeOffsetTableSearch.get(j));
+				}
+			}
+
+			typeOffsetTable	= new ArrayList<>(new TreeSet<>(typeFormatStringOffsetTable));
+			typeOffsetTableCount	= typeOffsetTable.size();
+			Collections.sort(typeFormatStringOffsetTable);
+
+
 			//MIDL_TYPE_FORMAT_STRING
 			name		= "MIDL_TYPE_FORMAT_STRING";
 			rawAddr		= startSectionRawAddr + pos;
@@ -10542,15 +10568,13 @@ public class ApplicationController implements Initializable {
 			item.getChildren().add(MIDL_TYPE_FORMAT_STRINGItem);
 
 
-			Collections.sort(typeFormatStringOffsetTable);
-
 			for(int j=0; j<typeOffsetTableCount; j++) {
 				//0xXX	variable MIDL_TYPE_FORMAT_STRING
 				name	= "MIDL_TYPE_FORMAT_STRING["+j+"]";
-				rawAddr	= startSectionRawAddr + pos + typeOffsetTable.get(j);
+				rawAddr	= startSectionRawAddr + basePos + typeOffsetTable.get(j);
 				raw		= rawAddr;
-				rva		= startSectionRVA + pos + typeOffsetTable.get(j);
-				offset	= pos + typeOffsetTable.get(j);
+				rva		= startSectionRVA + basePos + typeOffsetTable.get(j);
+				offset	= basePos + typeOffsetTable.get(j);
 				if(j<typeOffsetTableCount-1) {
 					size	= typeOffsetTable.get(j+1) - typeOffsetTable.get(j);
 				}else {
@@ -10571,7 +10595,7 @@ public class ApplicationController implements Initializable {
 
 
 				//0xXX	unsigned char Format[TYPE_FORMAT_STRING_SIZE]
-				name	= "Format["+ typeOffsetTable.get(j) +"]";
+				name	= "TypeFormat["+ typeOffsetTable.get(j) +"]";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
 				rva		+= beforesize;
@@ -10594,8 +10618,10 @@ public class ApplicationController implements Initializable {
 //				FormatItem.setExpanded(true);
 				MIDL_TYPE_FORMAT_STRING_1Item.getChildren().add(FormatItem);
 
+				MIDL_TYPE_FORMAT_STRING_1.setName(MIDL_TYPE_FORMAT_STRING_1.getName()+":"+name);
+
 				//TypeFormatStringを分析する
-				ret	= analyzeTypeFormatString(Format, data, dataSize, offset, transferSyntaxFlag);
+				ret	= analyzeTypeFormatString(Format, data, dataSize, basePos, offset, transferSyntaxFlag, null);
 
 				//size更新
 				Format.setSize(String.format("%08X", ret).toUpperCase());
@@ -11017,7 +11043,7 @@ public class ApplicationController implements Initializable {
 		return result;
 	}
 
-	private int analyzeTypeFormatString(WinPE32TreeTableRecord Format, byte[]data, int dataSize, int pos, int transferSyntaxFlag) {
+	private int analyzeTypeFormatString(WinPE32TreeTableRecord Format, byte[]data, int dataSize, int basePos, int pos, int transferSyntaxFlag, ArrayList<Integer> offsetTable) {
 
 		String value	= "";
 		String analysis	= "";
@@ -11077,6 +11103,8 @@ public class ApplicationController implements Initializable {
 
 		String tmpStr	= "";
 		int startPos	= pos;
+		int off			= 0;
+		int ret			= 0;
 
 
 		if(magicNumber.equals("010B")) {	//PE32
@@ -11164,7 +11192,13 @@ public class ApplicationController implements Initializable {
 						}
 						offset_to_complex_description	= getStringToInt(value, false);
 						analysis	+= "offset_to_complex_description<2>:" + value;
-						analysis	+= " =>" + offset_to_complex_description + "\n";
+						off			= pos + offset_to_complex_description - basePos;
+						analysis	+= " =>" + offset_to_complex_description + " =>TypeFormat[" + off + "]\n";
+
+						if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+							offsetTable.add(off);
+							ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+						}
 
 						pos	+= 2;
 					}
@@ -11190,13 +11224,60 @@ public class ApplicationController implements Initializable {
 
 					if(type==0x5c) {	// FC_PAD(0x5c)
 						//iid_description<>
+						//correlation_type<1>
 						value	= "";
-						for(int i=pos+6-1; i>=pos; i--){
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_type	= data[pos];
+						analysis	+= "correlation_type<1>:" + value;
+						upper_4_bits	= (byte)(correlation_type & 0xf0);
+						lower_4_bits	= (byte)(correlation_type & 0x0f);
+						analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+						pos	+= 1;
+
+
+						//correlation_operator<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_operator	= data[pos];
+						analysis	+= "correlation_operator<1>:" + value;
+						analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+						pos	+= 1;
+
+
+						//offset<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
 							value	+= String.format("%02X", data[i]).toUpperCase();
 						}
-						analysis	+= "iid_description<>:" + value + "\n";
+						offset	= getStringToInt(value, false);
+						analysis	+= "offset<2>:" + value;
+						analysis	+= " =>" + offset + "\n";
 
-						pos	+= 6;	// 4 or 6 bytes
+						pos	+= 2;
+
+
+						//[robust_flags<2>]
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						robust_flags	= getStringToInt(value, false);
+						analysis	+= "robust_flags<2>:" + value;
+						analysis	+= " =>";
+						if((robust_flags&0x1)!=0) {	//Early(0x1)
+							analysis	+= "Early(0x1), ";
+						}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+							analysis	+= "Split(0x2), ";
+						}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+							analysis	+= "IsIidIs(0x4), ";
+						}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+							analysis	+= "DontCheck(0x8), ";
+						}
+						analysis	+= "\n";
+
+						pos	+= 2;
 					}else {	//FC_CONSTANT_IID(0x5a)
 						//iid<16>
 						value	= "";
@@ -11230,13 +11311,60 @@ public class ApplicationController implements Initializable {
 
 
 						//byte_count_description<>
+						//correlation_type<1>
 						value	= "";
-						for(int i=pos+6-1; i>=pos; i--){
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_type	= data[pos];
+						analysis	+= "correlation_type<1>:" + value;
+						upper_4_bits	= (byte)(correlation_type & 0xf0);
+						lower_4_bits	= (byte)(correlation_type & 0x0f);
+						analysis	+= " =>" + matchCorrelationType(upper_4_bits) + ", " + matchNdrType(lower_4_bits) + "\n";
+
+						pos	+= 1;
+
+
+						//correlation_operator<1>
+						value	= "";
+						value	+= String.format("%02X", data[pos]).toUpperCase();
+						correlation_operator	= data[pos];
+						analysis	+= "correlation_operator<1>:" + value;
+						analysis	+= " =>" + matchNdrType(correlation_operator) + "\n";
+
+						pos	+= 1;
+
+
+						//offset<2>
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
 							value	+= String.format("%02X", data[i]).toUpperCase();
 						}
-						analysis	+= "byte_count_description<>:" + value + "\n";
+						offset	= getStringToInt(value, false);
+						analysis	+= "offset<2>:" + value;
+						analysis	+= " =>" + offset + "\n";
 
-						pos	+= 6;	// 4 or 6 bytes
+						pos	+= 2;
+
+
+						//[robust_flags<2>]
+						value	= "";
+						for(int i=pos+2-1; i>=pos; i--){
+							value	+= String.format("%02X", data[i]).toUpperCase();
+						}
+						robust_flags	= getStringToInt(value, false);
+						analysis	+= "robust_flags<2>:" + value;
+						analysis	+= " =>";
+						if((robust_flags&0x1)!=0) {	//Early(0x1)
+							analysis	+= "Early(0x1), ";
+						}else if((robust_flags&0x2)!=0) {	//Split(0x2)
+							analysis	+= "Split(0x2), ";
+						}else if((robust_flags&0x4)!=0) {	//IsIidIs(0x4)
+							analysis	+= "IsIidIs(0x4), ";
+						}else if((robust_flags&0x8)!=0) {	//DontCheck(0x8)
+							analysis	+= "DontCheck(0x8), ";
+						}
+						analysis	+= "\n";
+
+						pos	+= 2;
 
 
 						//pointee_description<>
@@ -11784,7 +11912,13 @@ public class ApplicationController implements Initializable {
 								}
 								offset_to_pointer_in_memory	= getStringToInt(value, false);
 								analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-								analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+								off			= pos + offset_to_pointer_in_memory - basePos;
+								analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+								if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+									offsetTable.add(off);
+									ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+								}
 
 								pos	+= 2;
 
@@ -11796,7 +11930,13 @@ public class ApplicationController implements Initializable {
 								}
 								offset_to_pointer_in_buffer	= getStringToInt(value, false);
 								analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-								analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+								off			= pos + offset_to_pointer_in_buffer - basePos;
+								analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+								if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+									offsetTable.add(off);
+									ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+								}
 
 								pos	+= 2;
 
@@ -11884,7 +12024,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_memory	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+									off			= pos + offset_to_pointer_in_memory - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -11896,7 +12042,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_buffer	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+									off			= pos + offset_to_pointer_in_buffer - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -11986,7 +12138,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_memory	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+									off			= pos + offset_to_pointer_in_memory - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -11998,7 +12156,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_buffer	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+									off			= pos + offset_to_pointer_in_buffer - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -12480,7 +12644,13 @@ public class ApplicationController implements Initializable {
 						}
 						offset_to_array_description	= getStringToInt(value, false);
 						analysis	+= "offset_to_array_description<2>:" + value;
-						analysis	+= " =>" + offset_to_array_description + "\n";
+						off			= pos + offset_to_array_description - basePos;
+						analysis	+= " =>" + offset_to_array_description + " =>TypeFormat[" + off + "]\n";
+
+						if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+							offsetTable.add(off);
+							ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+						}
 
 						pos	+= 2;
 					}
@@ -12532,7 +12702,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_memory	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+									off			= pos + offset_to_pointer_in_memory - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -12544,7 +12720,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_buffer	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+									off			= pos + offset_to_pointer_in_buffer - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -12632,7 +12814,13 @@ public class ApplicationController implements Initializable {
 										}
 										offset_to_pointer_in_memory	= getStringToInt(value, false);
 										analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-										analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+										off			= pos + offset_to_pointer_in_memory - basePos;
+										analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+										if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+											offsetTable.add(off);
+											ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+										}
 
 										pos	+= 2;
 
@@ -12644,7 +12832,13 @@ public class ApplicationController implements Initializable {
 										}
 										offset_to_pointer_in_buffer	= getStringToInt(value, false);
 										analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-										analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+										off			= pos + offset_to_pointer_in_buffer - basePos;
+										analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+										if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+											offsetTable.add(off);
+											ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+										}
 
 										pos	+= 2;
 
@@ -12734,7 +12928,13 @@ public class ApplicationController implements Initializable {
 										}
 										offset_to_pointer_in_memory	= getStringToInt(value, false);
 										analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-										analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+										off			= pos + offset_to_pointer_in_memory - basePos;
+										analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+										if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+											offsetTable.add(off);
+											ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+										}
 
 										pos	+= 2;
 
@@ -12746,7 +12946,13 @@ public class ApplicationController implements Initializable {
 										}
 										offset_to_pointer_in_buffer	= getStringToInt(value, false);
 										analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-										analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+										off			= pos + offset_to_pointer_in_buffer - basePos;
+										analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+										if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+											offsetTable.add(off);
+											ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+										}
 
 										pos	+= 2;
 
@@ -12808,7 +13014,13 @@ public class ApplicationController implements Initializable {
 								}
 								offset_to_description	= getStringToInt(value, false);
 								analysis	+= "offset_to_description<2>:" + value;
-								analysis	+= " =>" + offset_to_description + "\n";
+								off			= pos + offset_to_description - basePos;
+								analysis	+= " =>" + offset_to_description + " =>TypeFormat[" + off + "]\n";
+
+								if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+									offsetTable.add(off);
+									ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+								}
 
 								pos	+= 2;
 								member_layout_index	+= 2;
@@ -12847,7 +13059,13 @@ public class ApplicationController implements Initializable {
 								}
 								offset_to_description	= getStringToInt(value, false);
 								analysis	+= "offset_to_description<2>:" + value;
-								analysis	+= " =>" + offset_to_description + "\n";
+								off			= pos + offset_to_description - basePos;
+								analysis	+= " =>" + offset_to_description + " =>TypeFormat[" + off + "]\n";
+
+								if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+									offsetTable.add(off);
+									ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+								}
 
 								pos	+= 2;
 								layout_index	+= 2;
@@ -12947,7 +13165,13 @@ public class ApplicationController implements Initializable {
 					}
 					union_description_offset	= getStringToInt(value, false);
 					analysis	+= "union_description_offset<2>:" + value;
-					analysis	+= " =>" + union_description_offset + "\n";
+					off			= pos + union_description_offset - basePos;
+					analysis	+= " =>" + union_description_offset + " =>TypeFormat[" + off + "]\n";
+
+					if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+						offsetTable.add(off);
+						ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+					}
 
 					pos	+= 2;
 
@@ -12984,7 +13208,13 @@ public class ApplicationController implements Initializable {
 							}
 							offset_to_description	= getStringToInt(value, false);
 							analysis	+= "offset_to_description<2>:" + value;
-							analysis	+= " =>" + offset_to_description + "\n";
+							off			= pos + offset_to_description - basePos;
+							analysis	+= " =>" + offset_to_description + " =>TypeFormat[" + off + "]\n";
+
+							if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+								offsetTable.add(off);
+								ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+							}
 
 							pos	+= 2;
 							member_layout_index	+= 2;
@@ -13038,7 +13268,13 @@ public class ApplicationController implements Initializable {
 					}
 					offset_to_conformant_array_description	= getStringToInt(value, false);
 					analysis	+= "offset_to_conformant_array_description<2>:" + value;
-					analysis	+= " =>" + offset_to_conformant_array_description + "\n";
+					off			= pos + offset_to_conformant_array_description - basePos;
+					analysis	+= " =>" + offset_to_conformant_array_description + " =>TypeFormat[" + off + "]\n";
+
+					if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+						offsetTable.add(off);
+						ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+					}
 
 					pos	+= 2;
 
@@ -13050,7 +13286,13 @@ public class ApplicationController implements Initializable {
 					}
 					offset_to_pointer_layout	= getStringToInt(value, false);
 					analysis	+= "offset_to_pointer_layout<2>:" + value;
-					analysis	+= " =>" + offset_to_pointer_layout + "\n";
+					off			= pos + offset_to_pointer_layout - basePos;
+					analysis	+= " =>" + offset_to_pointer_layout + " =>TypeFormat[" + off + "]\n";
+
+					if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+						offsetTable.add(off);
+						ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+					}
 
 					pos	+= 2;
 
@@ -13087,7 +13329,13 @@ public class ApplicationController implements Initializable {
 							}
 							offset_to_description	= getStringToInt(value, false);
 							analysis	+= "offset_to_description<2>:" + value;
-							analysis	+= " =>" + offset_to_description + "\n";
+							off			= pos + offset_to_description - basePos;
+							analysis	+= " =>" + offset_to_description + " =>TypeFormat[" + off + "]\n";
+
+							if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+								offsetTable.add(off);
+								ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+							}
 
 							pos	+= 2;
 							member_layout_index	+= 2;
@@ -13149,7 +13397,13 @@ public class ApplicationController implements Initializable {
 								}
 								offset_to_pointer_in_memory	= getStringToInt(value, false);
 								analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-								analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+								off			= pos + offset_to_pointer_in_memory - basePos;
+								analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+								if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+									offsetTable.add(off);
+									ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+								}
 
 								pos	+= 2;
 
@@ -13161,7 +13415,13 @@ public class ApplicationController implements Initializable {
 								}
 								offset_to_pointer_in_buffer	= getStringToInt(value, false);
 								analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-								analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+								off			= pos + offset_to_pointer_in_buffer - basePos;
+								analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+								if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+									offsetTable.add(off);
+									ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+								}
 
 								pos	+= 2;
 
@@ -13249,7 +13509,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_memory	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+									off			= pos + offset_to_pointer_in_memory - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -13261,7 +13527,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_buffer	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+									off			= pos + offset_to_pointer_in_buffer - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -13351,7 +13623,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_memory	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_memory<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_memory + "\n";
+									off			= pos + offset_to_pointer_in_memory - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_memory + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -13363,7 +13641,13 @@ public class ApplicationController implements Initializable {
 									}
 									offset_to_pointer_in_buffer	= getStringToInt(value, false);
 									analysis	+= "offset_to_pointer_in_buffer<2>:" + value;
-									analysis	+= " =>" + offset_to_pointer_in_buffer + "\n";
+									off			= pos + offset_to_pointer_in_buffer - basePos;
+									analysis	+= " =>" + offset_to_pointer_in_buffer + " =>TypeFormat[" + off + "]\n";
+
+									if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+										offsetTable.add(off);
+										ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+									}
 
 									pos	+= 2;
 
@@ -13465,7 +13749,13 @@ public class ApplicationController implements Initializable {
 							type	= (byte)(offset_to_arm_description&0xff);
 							analysis	+= " =>FC_MAGIC_UNION_BYTE(0x80), " + matchNdrType(type) + "\n";
 						}else {
-							analysis	+= " =>" + offset_to_arm_description + "\n";
+							off			= pos + offset_to_arm_description - basePos;
+							analysis	+= " =>" + offset_to_arm_description + " =>TypeFormat[" + off + "]\n";
+
+							if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+								offsetTable.add(off);
+								ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+							}
 						}
 
 						pos	+= 2;
@@ -13488,7 +13778,13 @@ public class ApplicationController implements Initializable {
 						type	= (byte)(default_arm_description&0xff);
 						analysis	+= " =>FC_MAGIC_UNION_BYTE(0x80), " + matchNdrType(type) + "\n";
 					}else {
-						analysis	+= " =>" + default_arm_description + "\n";
+						off			= pos + default_arm_description - basePos;
+						analysis	+= " =>" + default_arm_description + " =>TypeFormat[" + off + "]\n";
+
+						if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+							offsetTable.add(off);
+							ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+						}
 					}
 
 					pos	+= 2;
@@ -13579,7 +13875,13 @@ public class ApplicationController implements Initializable {
 					}
 					offset_to_size_and_arm_description	= getStringToInt(value, false);
 					analysis	+= "offset_to_size_and_arm_description<2>:" + value;
-					analysis	+= " =>" + offset_to_size_and_arm_description + "\n";
+					off			= pos + offset_to_size_and_arm_description - basePos;
+					analysis	+= " =>" + offset_to_size_and_arm_description + " =>TypeFormat[" + off + "]\n";
+
+					if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+						offsetTable.add(off);
+						ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+					}
 
 					pos	+= 2;
 				}
@@ -13589,7 +13891,9 @@ public class ApplicationController implements Initializable {
 			}
 		}
 
-		Format.setAnalysis(Format.getAnalysis()+analysis);
+		if(Format!=null) {
+			Format.setAnalysis(Format.getAnalysis()+analysis);
+		}
 
 		return pos-startPos;
 	}
