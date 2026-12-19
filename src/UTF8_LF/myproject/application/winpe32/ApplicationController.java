@@ -11100,6 +11100,20 @@ public class ApplicationController implements Initializable {
 		int offset_to_arm_description	= 0;
 		int default_arm_description	= 0;
 		int offset_to_size_and_arm_description	= 0;
+		byte transmit_as_and_represent_as_type	= 0;
+		byte flags	= 0;
+		int quintuple_index	= 0;
+		int presented_type_memory_size	= 0;
+		int transmitted_type_buffer_size	= 0;
+		int transmitted_type_offset	= 0;
+		byte user_marshal_type	= 0;
+		int quadruple_index	= 0;
+		int user_type_memory_size	= 0;
+		int offset_to_the_transmitted_type	= 0;
+		byte range_type	= 0;
+		byte flags_type	= 0;
+		int low_value	= 0;
+		int high_value	= 0;
 
 		String tmpStr	= "";
 		int startPos	= pos;
@@ -13884,6 +13898,236 @@ public class ApplicationController implements Initializable {
 					}
 
 					pos	+= 2;
+				}else if(data[pos]==0x2d || data[pos]==0x2e) {	//Transmit_as and Represent_as
+					//transmit_as_and_represent_as_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					transmit_as_and_represent_as_type	= data[pos];
+					analysis	+= "transmit_as_and_represent_as_type<1>:" + value;
+					if(data[pos]==0x2d) {	//FC_TRANSMIT_AS
+						analysis	+= " =>FC_TRANSMIT_AS(0x2d)\n";
+					}else {	//FC_REPRESENT_AS
+						analysis	+= " =>FC_REPRESENT_AS(0x2e)\n";
+					}
+
+					pos	+= 1;
+
+
+					//flags<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					flags	= data[pos];
+					analysis	+= "flags<1>:" + value;
+					upper_4_bits	= (byte)(flags & 0xf0);
+					lower_4_bits	= (byte)(flags & 0x0f);
+					analysis	+= " =>";
+					if(upper_4_bits==0x10) {	//PRESENTED_TYPE_IS_ARRAY
+						analysis	+= "PRESENTED_TYPE_IS_ARRAY(0x10), ";
+					}
+					if(upper_4_bits==0x20) {	//PRESENTED_TYPE_ALIGN_4
+						analysis	+= "PRESENTED_TYPE_ALIGN_4(0x20), ";
+					}
+					if(upper_4_bits==0x40) {	//PRESENTED_TYPE_ALIGN_8
+						analysis	+= "PRESENTED_TYPE_ALIGN_8(0x40), ";
+					}
+					analysis	+= "alignment:" + lower_4_bits + "\n";
+
+					pos	+= 1;
+
+
+					//quintuple_index<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					quintuple_index	= getStringToInt(value, false);
+					analysis	+= "quintuple_index<2>:" + value;
+					analysis	+= " =>" + quintuple_index + "\n";
+
+					pos	+= 2;
+
+
+					//presented_type_memory_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					presented_type_memory_size	= getStringToInt(value, false);
+					analysis	+= "presented_type_memory_size<2>:" + value;
+					analysis	+= " =>" + presented_type_memory_size + "\n";
+
+					pos	+= 2;
+
+
+					//transmitted_type_buffer_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					transmitted_type_buffer_size	= getStringToInt(value, false);
+					analysis	+= "transmitted_type_buffer_size<2>:" + value;
+					if(transmitted_type_buffer_size==0) {
+						analysis	+= " =>the size is varying\n";
+					}else {
+						analysis	+= " =>the actual fixed size:" + transmitted_type_buffer_size + "\n";
+					}
+
+					pos	+= 2;
+
+
+					//transmitted_type_offset<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					transmitted_type_offset	= getStringToInt(value, false);
+					analysis	+= "transmitted_type_offset<2>:" + value;
+					off			= pos + transmitted_type_offset - basePos;
+					analysis	+= " =>" + transmitted_type_offset + " =>TypeFormat[" + off + "]\n";
+
+					if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+						offsetTable.add(off);
+						ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+					}
+
+					pos	+= 2;
+				}else if(data[pos]==0xb4) {	//User-marshal
+					//user_marshal_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					user_marshal_type	= data[pos];
+					analysis	+= "user_marshal_type<1>:" + value;
+					analysis	+= " =>FC_USER_MARSHAL(0xb4)\n";
+
+					pos	+= 1;
+
+
+					//flags<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					flags	= data[pos];
+					analysis	+= "flags<1>:" + value;
+					upper_4_bits	= (byte)(flags & 0xf0);
+					lower_4_bits	= (byte)(flags & 0x0f);
+					analysis	+= " =>";
+					if((upper_4_bits&0xc0)==0x00) {	// no pointer
+						analysis	+= "no pointer(0x00), ";
+					}else if((upper_4_bits&0xc0)==0x40)	{
+						analysis	+= "USER_MARSHAL_REF(0x40), ";
+					}else if((upper_4_bits&0xc0)==0x80) {	//USER_MARSHAL_UNIQUE
+						analysis	+= "USER_MARSHAL_UNIQUE(0x80), ";
+					}else if((upper_4_bits&0xc0)==0xc0) {
+						analysis	+= "USER_MARSHAL_POINTER(0xc0), ";
+					}
+					if((upper_4_bits&0x20)!= 0) {
+						analysis	+= "USER_MARSHAL_IID(0x20), ";
+					}
+					analysis	+= "alignment:" + lower_4_bits + "\n";
+
+					pos	+= 1;
+
+
+					//quadruple_index<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					quadruple_index	= getStringToInt(value, false);
+					analysis	+= "quadruple_index<2>:" + value;
+					analysis	+= " =>" + quadruple_index + "\n";
+
+					pos	+= 2;
+
+
+					//user_type_memory_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					user_type_memory_size	= getStringToInt(value, false);
+					analysis	+= "user_type_memory_size<2>:" + value;
+					analysis	+= " =>" + user_type_memory_size + "\n";
+
+					pos	+= 2;
+
+
+					//transmitted_type_buffer_size<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					transmitted_type_buffer_size	= getStringToInt(value, false);
+					analysis	+= "transmitted_type_buffer_size<2>:" + value;
+					if(transmitted_type_buffer_size==0) {
+						analysis	+= " =>the size is varying\n";
+					}else {
+						analysis	+= " =>the actual fixed size:" + transmitted_type_buffer_size + "\n";
+					}
+
+					pos	+= 2;
+
+
+					//offset_to_the_transmitted_type<2>
+					value	= "";
+					for(int i=pos+2-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					offset_to_the_transmitted_type	= getStringToInt(value, false);
+					analysis	+= "offset_to_the_transmitted_type<2>:" + value;
+					off			= pos + offset_to_the_transmitted_type - basePos;
+					analysis	+= " =>" + offset_to_the_transmitted_type + " =>TypeFormat[" + off + "]\n";
+
+					if(offsetTable!=null && off>=0 && basePos+off<dataSize) {
+						offsetTable.add(off);
+						ret	= analyzeTypeFormatString(null, data, dataSize, basePos, basePos+off, transferSyntaxFlag, offsetTable);
+					}
+
+					pos	+= 2;
+				}else if(data[pos]==0xb7) {	//Range
+					//range_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					range_type	= data[pos];
+					analysis	+= "range_type<1>:" + value;
+					analysis	+= " =>FC_RANGE(0xb7)\n";
+
+					pos	+= 1;
+
+
+					//flags_type<1>
+					value	= "";
+					value	+= String.format("%02X", data[pos]).toUpperCase();
+					flags_type	= data[pos];
+					analysis	+= "flags_type<1>:" + value;
+					upper_4_bits	= (byte)(flags_type & 0xf0);
+					lower_4_bits	= (byte)(flags_type & 0x0f);
+					analysis	+= "\n";
+
+					pos	+= 1;
+
+
+					//low_value<4>
+					value	= "";
+					for(int i=pos+4-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					low_value	= getStringToInt(value, false);
+					analysis	+= "low_value<4>:" + value;
+					analysis	+= " =>" + low_value + "\n";
+
+					pos	+= 4;
+
+
+					//high_value<4>
+					value	= "";
+					for(int i=pos+4-1; i>=pos; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					high_value	= getStringToInt(value, false);
+					analysis	+= "high_value<4>:" + value;
+					analysis	+= " =>" + high_value + "\n";
+
+					pos	+= 4;
 				}
 			}else if(transferSyntaxFlag==2) {	// NDR64
 
