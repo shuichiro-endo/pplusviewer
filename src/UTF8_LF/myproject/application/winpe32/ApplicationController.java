@@ -228,10 +228,19 @@ public class ApplicationController implements Initializable {
 	private Button idSearch;
 
 	@FXML
+	private Button idSearchPrevious10;
+
+	@FXML
 	private Button idSearchPrevious;
 
 	@FXML
 	private Button idSearchNext;
+
+	@FXML
+	private Button idSearchNext10;
+
+	@FXML
+	private CheckBox idMatchCase;
 
 	@FXML
 	private TextArea idConsole;
@@ -1716,6 +1725,10 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
+	private boolean containsCase(String text, String query) {
+		return text!=null && text.contains(query);
+	}
+
 	private boolean containsIgnoreCase(String text, String query) {
 		return text!=null && text.toLowerCase(Locale.ROOT).contains(query);
 	}
@@ -1726,37 +1739,72 @@ public class ApplicationController implements Initializable {
 
 		if(record!=null) {
 			if(addFlag==false && idSearchName.isSelected()) {
-				if(containsIgnoreCase(record.getName(), query)) {
-					results.add(item);
-					addFlag	= true;
+				if(idMatchCase.isSelected()) {
+					if(containsCase(record.getName(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
+				}else {
+					if(containsIgnoreCase(record.getName(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
 				}
 			}
 
 			if(addFlag==false && idSearchRaw.isSelected()) {
-				if(containsIgnoreCase(record.getRaw(), query)) {
-					results.add(item);
-					addFlag	= true;
+				if(idMatchCase.isSelected()) {
+					if(containsCase(record.getRaw(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
+				}else {
+					if(containsIgnoreCase(record.getRaw(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
 				}
 			}
 
 			if(addFlag==false && idSearchRVA.isSelected()) {
-				if(containsIgnoreCase(record.getRVA(), query)) {
-					results.add(item);
-					addFlag	= true;
+				if(idMatchCase.isSelected()) {
+					if(containsCase(record.getRVA(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
+				}else {
+					if(containsIgnoreCase(record.getRVA(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
 				}
 			}
 
 			if(addFlag==false && idSearchValue.isSelected()) {
-				if(containsIgnoreCase(record.getValue(), query)) {
-					results.add(item);
-					addFlag	= true;
+				if(idMatchCase.isSelected()) {
+					if(containsCase(record.getValue(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
+				}else {
+					if(containsIgnoreCase(record.getValue(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
 				}
 			}
 
 			if(addFlag==false && idSearchAnalysis.isSelected()) {
-				if(containsIgnoreCase(record.getAnalysis(), query)) {
-					results.add(item);
-					addFlag	= true;
+				if(idMatchCase.isSelected()) {
+					if(containsCase(record.getAnalysis(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
+				}else {
+					if(containsIgnoreCase(record.getAnalysis(), query)) {
+						results.add(item);
+						addFlag	= true;
+					}
 				}
 			}
 
@@ -1776,7 +1824,12 @@ public class ApplicationController implements Initializable {
 				if(keyword!=null && !keyword.isEmpty()) {
 					matches = new ArrayList<>();
 					matchesIndex	= 0;
-					query	= keyword.toLowerCase(Locale.ROOT);
+
+					if(idMatchCase.isSelected()) {
+						query	= keyword;
+					}else {
+						query	= keyword.toLowerCase(Locale.ROOT);
+					}
 
 					searchRecursively(root, query, matches);
 
@@ -1807,6 +1860,21 @@ public class ApplicationController implements Initializable {
 	}
 
 	@FXML
+	protected void onSearchPrevious10(ActionEvent evt){
+		if(root!=null && matches!=null && matches.size()!=0){
+			if(matchesIndex-10>0) {
+				matchesIndex	-= 10;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size());
+			}else {
+				matchesIndex	= 0;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size() + "\nStart of search results" );
+			}
+		}
+	}
+
+	@FXML
 	protected void onSearchPrevious(ActionEvent evt){
 		if(root!=null && matches!=null && matches.size()!=0){
 			if(matchesIndex>0) {
@@ -1830,6 +1898,21 @@ public class ApplicationController implements Initializable {
 				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size() + "\nEnd of search results");
 			}else {
 				matchesIndex	+= 1;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size());
+			}
+		}
+	}
+
+	@FXML
+	protected void onSearchNext10(ActionEvent evt){
+		if(root!=null && matches!=null && matches.size()!=0){
+			if(matchesIndex+10>=matches.size()-1) {
+				matchesIndex	= matches.size()-1;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size() + "\nEnd of search results");
+			}else {
+				matchesIndex	+= 10;
 				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
 				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size());
 			}
