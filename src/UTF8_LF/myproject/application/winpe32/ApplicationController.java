@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeSet;
 
@@ -46,6 +47,7 @@ import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextArea;
@@ -205,6 +207,33 @@ public class ApplicationController implements Initializable {
 	private Button idDump;
 
 	@FXML
+	private CheckBox idSearchName;
+
+	@FXML
+	private CheckBox idSearchRaw;
+
+	@FXML
+	private CheckBox idSearchRVA;
+
+	@FXML
+	private CheckBox idSearchValue;
+
+	@FXML
+	private CheckBox idSearchAnalysis;
+
+	@FXML
+	private TextField idSearchText;
+
+	@FXML
+	private Button idSearch;
+
+	@FXML
+	private Button idSearchPrevious;
+
+	@FXML
+	private Button idSearchNext;
+
+	@FXML
 	private TextArea idConsole;
 
 	@FXML
@@ -263,6 +292,10 @@ public class ApplicationController implements Initializable {
 	private String rootAnalysis	= "";
 	private String rootNotes	= "";
 	private TreeItem<WinPE32TreeTableRecord> root;
+
+	//検索
+	private List<TreeItem<WinPE32TreeTableRecord>> matches	= null;
+	private int matchesIndex	= 0;
 
 	//notes
 	//IMAGE_DOS_HEADER notes
@@ -1634,6 +1667,165 @@ public class ApplicationController implements Initializable {
 
 				alertMessageBox(alertType, title, headerText, contentText, expandableContentText);
 			}
+		}
+	}
+
+	private void selectAndShow(TreeTableView treeTableView, TreeItem<WinPE32TreeTableRecord> item) {
+		TreeItem<WinPE32TreeTableRecord> parent	= item.getParent();
+		int row = 0;
+
+		while(parent!=null) {
+			parent.setExpanded(true);
+			parent = parent.getParent();
+		}
+
+		treeTableView.getSelectionModel().select(item);
+		row = treeTableView.getRow(item);
+
+		if(row>=0) {
+			treeTableView.scrollTo(row);
+
+			WinPE32TreeTableRecord record	= item.getValue();
+			String strStartAddr				= record.getRaw();
+			String strSize					= record.getSize();
+			int startAddr					= 0;
+			int size						= 0;
+			int endAddr						= 0;
+			int lineno						= 0;
+
+//			System.out.println("startAddr="+startAddr);
+//			System.out.println("size="+size);
+
+			//アドレスがあれば
+			if(!strStartAddr.equals("") && !strSize.equals("00000000")){
+				startAddr					= getStringToInt(strStartAddr, false);
+				size						= getStringToInt(strSize, false);
+				endAddr						= startAddr+size;
+				lineno						= startAddr/16;
+
+				//行移動
+				BinTableRecord binTableRecord 	= idBinTable.getItems().get(lineno);
+				idBinTable.scrollTo(binTableRecord);
+
+				//ハイライト
+				highlightStartAddr	= startAddr;
+				highlightEndAddr	= endAddr;
+				idBinTable.refresh();
+
+			}
+		}
+	}
+
+	private boolean containsIgnoreCase(String text, String query) {
+		return text!=null && text.toLowerCase(Locale.ROOT).contains(query);
+	}
+
+	private void searchRecursively(TreeItem<WinPE32TreeTableRecord> item, String query, List<TreeItem<WinPE32TreeTableRecord>> results) {
+		WinPE32TreeTableRecord record = item.getValue();
+		boolean addFlag	= false;
+
+		if(record!=null) {
+			if(addFlag==false && idSearchName.isSelected()) {
+				if(containsIgnoreCase(record.getName(), query)) {
+					results.add(item);
+					addFlag	= true;
+				}
+			}
+
+			if(addFlag==false && idSearchRaw.isSelected()) {
+				if(containsIgnoreCase(record.getRaw(), query)) {
+					results.add(item);
+					addFlag	= true;
+				}
+			}
+
+			if(addFlag==false && idSearchRVA.isSelected()) {
+				if(containsIgnoreCase(record.getRVA(), query)) {
+					results.add(item);
+					addFlag	= true;
+				}
+			}
+
+			if(addFlag==false && idSearchValue.isSelected()) {
+				if(containsIgnoreCase(record.getValue(), query)) {
+					results.add(item);
+					addFlag	= true;
+				}
+			}
+
+			if(addFlag==false && idSearchAnalysis.isSelected()) {
+				if(containsIgnoreCase(record.getAnalysis(), query)) {
+					results.add(item);
+					addFlag	= true;
+				}
+			}
+
+			for(TreeItem<WinPE32TreeTableRecord> child : item.getChildren()) {
+				searchRecursively(child, query, results);
+			}
+		}
+	}
+
+	@FXML
+	protected void onSearch(ActionEvent evt){
+		if(root!=null){
+			try {
+				String keyword	= idSearchText.getText();
+				String query	= "";
+
+				if(keyword!=null && !keyword.isEmpty()) {
+					matches = new ArrayList<>();
+					matchesIndex	= 0;
+					query	= keyword.toLowerCase(Locale.ROOT);
+
+					searchRecursively(root, query, matches);
+
+					if(matches.size()!=0) {
+						matchesIndex	= 0;
+						selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+					}
+				}
+			}catch(Exception e) {
+				String message	= "An error occured.";
+//				message.concat("Please look at the error file(error.txt).");
+				idConsole.setText(message);
+
+				String alertType				= "ERROR";
+				String title					= "ERROR";
+				String headerText				= "ERROR";
+				String contentText				= "An error occured.";
+				StringWriter sw	= new StringWriter();
+				e.printStackTrace(new PrintWriter(sw));
+				String expandableContentText	= sw.toString();
+
+				alertMessageBox(alertType, title, headerText, contentText, expandableContentText);
+			}
+		}
+	}
+
+	@FXML
+	protected void onSearchPrevious(ActionEvent evt){
+		if(root!=null && matches!=null && matches.size()!=0){
+			if(matchesIndex>0) {
+				matchesIndex	-= 1;
+			}else {
+				matchesIndex	= 0;
+			}
+
+			selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+		}
+	}
+
+	@FXML
+	protected void onSearchNext(ActionEvent evt){
+		if(root!=null && matches!=null && matches.size()!=0){
+			if(matchesIndex>=matches.size()-1) {
+				matchesIndex	= matches.size()-1;
+			}else {
+				matchesIndex	+= 1;
+			}
+
+			selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
 		}
 	}
 
@@ -3626,6 +3818,10 @@ public class ApplicationController implements Initializable {
 		//ハイライト用
 		highlightStartAddr	= 0;
 		highlightEndAddr	= 0;
+
+		//検索用
+		matches	= null;
+		matchesIndex	= 0;
 
 
 		/*
