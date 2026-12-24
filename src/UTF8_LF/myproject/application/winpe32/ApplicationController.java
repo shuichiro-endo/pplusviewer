@@ -1783,6 +1783,9 @@ public class ApplicationController implements Initializable {
 					if(matches.size()!=0) {
 						matchesIndex	= 0;
 						selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+						idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size());
+					}else {
+						idConsole.setText("No search results found: " + query);
 					}
 				}
 			}catch(Exception e) {
@@ -1808,11 +1811,13 @@ public class ApplicationController implements Initializable {
 		if(root!=null && matches!=null && matches.size()!=0){
 			if(matchesIndex>0) {
 				matchesIndex	-= 1;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size());
 			}else {
 				matchesIndex	= 0;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size() + "\nStart of search results" );
 			}
-
-			selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
 		}
 	}
 
@@ -1821,11 +1826,13 @@ public class ApplicationController implements Initializable {
 		if(root!=null && matches!=null && matches.size()!=0){
 			if(matchesIndex>=matches.size()-1) {
 				matchesIndex	= matches.size()-1;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size() + "\nEnd of search results");
 			}else {
 				matchesIndex	+= 1;
+				selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
+				idConsole.setText("Search results found: " + (matchesIndex+1) + " / " + matches.size());
 			}
-
-			selectAndShow(idWinPE32TreeTableView, matches.get(matchesIndex));
 		}
 	}
 
