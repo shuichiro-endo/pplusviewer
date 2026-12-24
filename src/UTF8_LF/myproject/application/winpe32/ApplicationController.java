@@ -15690,6 +15690,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_SIMPLE_TYPEItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 			sizeCount	= offset + beforesize - pos;
 		}
 
@@ -15768,6 +15771,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_RANGE_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_FORMAT_CHAR	RangeType
@@ -15954,6 +15960,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_CONTEXT_HANDLE_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	ContextFlags
@@ -16704,6 +16713,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_SYSTEM_HANDLE_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	HandleType
 			name	= "HandleType";
@@ -16849,6 +16861,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_POINTER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -17025,6 +17040,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_NO_REPEAT_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	Flags
 			name	= "Flags";
@@ -17167,6 +17185,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_REPEAT_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_POINTER_REPEAT_FLAGS	Flags
@@ -17490,6 +17511,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_CONSTANT_IID_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	Flags
 			name	= "Flags";
@@ -17660,6 +17684,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_IID_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -17841,6 +17868,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_STRUCTURE_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -18034,6 +18064,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_CONF_STRUCTURE_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -18259,6 +18292,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_BOGUS_STRUCTURE_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -18547,6 +18583,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_CONF_BOGUS_STRUCTURE_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -18870,6 +18909,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_SIMPLE_MEMBER_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	Reserved1
 			name	= "Reserved1";
@@ -19013,6 +19055,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_MEMPAD_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	Reserve1
 			name	= "Reserve1";
@@ -19154,6 +19199,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_EMBEDDED_COMPLEX_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Reserve1
@@ -19329,6 +19377,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_BUFFER_ALIGN_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_ALIGNMENT	Alignment
 			name	= "Alignment";
@@ -19473,6 +19524,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_SIMPLE_REGION_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -19620,6 +19674,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_ENCAPSULATED_UNIONItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Alignment
@@ -19837,6 +19894,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_NON_ENCAPSULATED_UNIONItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Alignment
@@ -20510,6 +20570,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_FIX_ARRAY_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_ALIGNMENT	Alignment
 			name	= "Alignment";
@@ -20702,6 +20765,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_CONF_ARRAY_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -20927,6 +20993,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_CONF_VAR_ARRAY_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -21184,6 +21253,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_VAR_ARRAY_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -21453,6 +21525,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_BOGUS_ARRAY_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -21784,7 +21859,7 @@ public class ApplicationController implements Initializable {
 		return sizeCount;
 	}
 
-	private byte makeNdr64StringHeaderFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
+	private byte makeNdr64StringHeaderFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos, TreeItem<WinPE32TreeTableRecord> typeItem) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -21856,6 +21931,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_STRING_HEADER_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			typeItem.getValue().setName(typeItem.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_STRING_FLAGS	Flags
@@ -22002,7 +22080,7 @@ public class ApplicationController implements Initializable {
 			NDR64_NON_CONFORMANT_STRING_FORMATItem.getChildren().add(HeaderItem);
 
 			//NDR64_STRING_HEADER_FORMAT作成
-			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos);
+			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos, item);
 
 
 			if((flags&0x1)!=0) {	//IsSized
@@ -22229,7 +22307,7 @@ public class ApplicationController implements Initializable {
 			NDR64_CONFORMANT_STRING_FORMATItem.getChildren().add(HeaderItem);
 
 			//NDR64_STRING_HEADER_FORMAT作成
-			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos);
+			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos, item);
 
 
 			if((flags&0x1)!=0) {	//IsSized
@@ -22433,7 +22511,7 @@ public class ApplicationController implements Initializable {
 			NDR64_SIZED_CONFORMANT_STRING_FORMATItem.getChildren().add(HeaderItem);
 
 			//NDR64_STRING_HEADER_FORMAT作成
-			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos);
+			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos, item);
 
 
 			//0x04	NDR64_UINT32	Padding
@@ -22566,7 +22644,7 @@ public class ApplicationController implements Initializable {
 			NDR64_RANGED_STRING_FORMATItem.getChildren().add(HeaderItem);
 
 			//NDR64_STRING_HEADER_FORMAT作成
-			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos);
+			flags	= makeNdr64StringHeaderFormat(HeaderItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos, item);
 
 
 			//0x04	NDR64_UINT32	Reserved
@@ -23500,6 +23578,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_TRANSMIT_AS_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	Flags
 			name	= "Flags";
@@ -23759,6 +23840,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_REPRESENT_AS_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -24020,6 +24104,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_USER_MARSHAL_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	Flags
 			name	= "Flags";
@@ -24280,6 +24367,9 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_PIPE_FORMATItem.getChildren().add(FormatCodeItem);
 
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+
 
 			//0x01	NDR64_UINT8	Flags
 			name	= "Flags";
@@ -24536,6 +24626,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_RANGE_PIPE_FORMATItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -24839,6 +24932,9 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> FormatCodeItem	= new TreeItem<>(FormatCode);
 //			FormatCodeItem.setExpanded(true);
 			NDR64_TYPE_STRICT_CONTEXT_HANDLEItem.getChildren().add(FormatCodeItem);
+
+			//Name追加
+			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_FORMAT_CHAR	RealFormatCode
