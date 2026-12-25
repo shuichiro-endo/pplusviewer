@@ -15672,7 +15672,7 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64ConfArrayHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 
 				vb	= data[pos+2];	//Flags
-				if((vb&0x2)==0) {	//HasElementInfo
+				if((vb&0x2)==0) {	//HasElementInfoなし
 					offset	+= size;
 					size	= makeNdr64ArrayElementInfo(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
@@ -15680,7 +15680,7 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64VarArrayHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 
 				vb	= data[pos+2];	//Flags
-				if((vb&0x2)==0) {	//HasElementInfo
+				if((vb&0x2)==0) {	//HasElementInfoなし
 					offset	+= size;
 					size	= makeNdr64ArrayElementInfo(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
@@ -15688,7 +15688,7 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64ConfVarArrayHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 
 				vb	= data[pos+2];	//Flags
-				if((vb&0x2)==0) {	//HasElementInfo
+				if((vb&0x2)==0) {	//HasElementInfoなし
 					offset	+= size;
 					size	= makeNdr64ArrayElementInfo(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
@@ -15696,7 +15696,7 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64BogusArrayHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 
 				vb	= data[pos+2];	//Flags
-				if((vb&0x2)==0) {	//HasElementInfo
+				if((vb&0x2)==0) {	//HasElementInfoなし
 					offset	+= size;
 					size	= makeNdr64ArrayElementInfo(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
@@ -15704,7 +15704,7 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64ConfVarBogusArrayHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 
 				vb	= data[pos+2];	//Flags
-				if((vb&0x2)==0) {	//HasElementInfo
+				if((vb&0x2)==0) {	//HasElementInfoなし
 					offset	+= size;
 					size	= makeNdr64ArrayElementInfo(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
@@ -15840,15 +15840,18 @@ public class ApplicationController implements Initializable {
 
 			while(vb>=0x1 && vb<=0x5) {
 				if(vb==0x1) {	//FC_EXPR_CONST32(1)
-					size	= makeNdr64ExprConst32(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprConst32(ConfDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x2) {	//FC_EXPR_CONST64(2)
-					size	= makeNdr64ExprConst64(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprConst64(ConfDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x3) {	//FC_EXPR_VAR(3)
-					size	= makeNdr64ExprVar(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprVar(ConfDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x4) {	//FC_EXPR_OPER(4)
-					size	= makeNdr64ExprOperator(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprOperator(ConfDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}else if(vb==0x5) {	//FC_EXPR_NOOP(5)
-					size	= makeNdr64ExprNoop(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprNoop(ConfDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
 
 				offset	+= size;
@@ -15939,15 +15942,18 @@ public class ApplicationController implements Initializable {
 
 			while(vb>=0x1 && vb<=0x5) {
 				if(vb==0x1) {	//FC_EXPR_CONST32(1)
-					size	= makeNdr64ExprConst32(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprConst32(VarDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x2) {	//FC_EXPR_CONST64(2)
-					size	= makeNdr64ExprConst64(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprConst64(VarDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x3) {	//FC_EXPR_VAR(3)
-					size	= makeNdr64ExprVar(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprVar(VarDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x4) {	//FC_EXPR_OPER(4)
-					size	= makeNdr64ExprOperator(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprOperator(VarDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}else if(vb==0x5) {	//FC_EXPR_NOOP(5)
-					size	= makeNdr64ExprNoop(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprNoop(VarDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
 
 				offset	+= size;
@@ -16038,15 +16044,18 @@ public class ApplicationController implements Initializable {
 
 			while(vb>=0x1 && vb<=0x5) {
 				if(vb==0x1) {	//FC_EXPR_CONST32(1)
-					size	= makeNdr64ExprConst32(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprConst32(OffsetDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x2) {	//FC_EXPR_CONST64(2)
-					size	= makeNdr64ExprConst64(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprConst64(OffsetDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x3) {	//FC_EXPR_VAR(3)
-					size	= makeNdr64ExprVar(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprVar(OffsetDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
 				}else if(vb==0x4) {	//FC_EXPR_OPER(4)
-					size	= makeNdr64ExprOperator(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprOperator(OffsetDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}else if(vb==0x5) {	//FC_EXPR_NOOP(5)
-					size	= makeNdr64ExprNoop(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					size	= makeNdr64ExprNoop(OffsetDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
 
 				offset	+= size;
@@ -23519,7 +23528,10 @@ public class ApplicationController implements Initializable {
 			for(int i=offset+size-1; i>=offset; i--){
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
+			vb	= data[offset];
 			analysis	= "";
+			analysis	+= "0x" + String.format("%02X", vb).toUpperCase();
+			analysis	+= " =>" + matchNdr64Type(vb) + "\n";
 			notes		= NDR64_EXPR_CONST32_ReservedNotes;
 			beforesize	= size;
 
@@ -23674,7 +23686,10 @@ public class ApplicationController implements Initializable {
 			for(int i=offset+size-1; i>=offset; i--){
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
+			vb	= data[offset];
 			analysis	= "";
+			analysis	+= "0x" + String.format("%02X", vb).toUpperCase();
+			analysis	+= " =>" + matchNdr64Type(vb) + "\n";
 			notes		= NDR64_EXPR_CONST64_ReservedNotes;
 			beforesize	= size;
 
