@@ -39,7 +39,7 @@ java --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls
 ## Example
 1. Run
     ```
-    java -Xmx4g -jar "P+Viewer3.0.24.jar"
+    java -Xmx4g -jar "P+Viewer3.0.25.jar"
     ```
 1. Open File([File]-[FileOpen])
 
@@ -66,7 +66,10 @@ java --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls
     - Binary Edit
     - ReRun
     - Dump
-
+    - Dark Mode
+        - [Help]-[DarkMode]
+    - Search
+        - Name, Raw, RVA, Value, Analysis
 
 ## Develop
 

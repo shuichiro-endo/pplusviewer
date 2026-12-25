@@ -222,7 +222,10 @@ public class ApplicationController implements Initializable {
 	private CheckBox idSearchAnalysis;
 
 	@FXML
-	private TextField idSearchText;
+	private TextField idSearchQuery;
+
+	@FXML
+	private Button idSearchQueryClear;
 
 	@FXML
 	private Button idSearch;
@@ -1818,7 +1821,7 @@ public class ApplicationController implements Initializable {
 	protected void onSearch(ActionEvent evt){
 		if(root!=null){
 			try {
-				String keyword	= idSearchText.getText();
+				String keyword	= idSearchQuery.getText();
 				String query	= "";
 
 				if(keyword!=null && !keyword.isEmpty()) {
@@ -1857,6 +1860,20 @@ public class ApplicationController implements Initializable {
 				alertMessageBox(alertType, title, headerText, contentText, expandableContentText);
 			}
 		}
+	}
+
+	@FXML
+	protected void onSearchQueryClear(ActionEvent evt){
+		idSearchQuery.clear();
+		matches			= null;
+		matchesIndex	= 0;
+		idSearchName.setSelected(false);
+		idSearchRaw.setSelected(false);
+		idSearchRVA.setSelected(false);
+		idSearchValue.setSelected(false);
+		idSearchAnalysis.setSelected(false);
+		idMatchCase.setSelected(false);
+		idConsole.clear();
 	}
 
 	@FXML
