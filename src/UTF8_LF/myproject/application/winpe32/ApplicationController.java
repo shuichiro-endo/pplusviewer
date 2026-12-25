@@ -11192,9 +11192,9 @@ public class ApplicationController implements Initializable {
 							analysis	+= " =>FC_ENUM32(0xe)\n";
 						}else if(type_format_char==0x10) {	//FC_ERROR_STATUS_T
 							analysis	+= " =>FC_ERROR_STATUS_T(0x10)\n";
-						}else if(type_format_char==0xb8) {	//FC_INT3264
+						}else if(type_format_char==(byte)(0xb8 & 0xff)) {	//FC_INT3264
 							analysis	+= " =>FC_INT3264(0xb8)\n";
-						}else if(type_format_char==0xb9) {	//FC_UINT3264
+						}else if(type_format_char==(byte)(0xb9 & 0xff)) {	//FC_UINT3264
 							analysis	+= " =>FC_UINT3264(0xb9)\n";
 						}else {
 							analysis	+= " =>unknown type\n";
@@ -11656,25 +11656,25 @@ public class ApplicationController implements Initializable {
 			result	+= "FC_SPLIT_SUB_1(0x78)";
 		}else if(type==0x79) {	//FC_SPLIT_CALLBACK
 			result	+= "FC_SPLIT_CALLBACK(0x79)";
-		}else if(type==0xb1) {	//FC_HARD_STRUCT
+		}else if(type==(byte)(0xb1 & 0xff)) {	//FC_HARD_STRUCT
 			result	+= "FC_HARD_STRUCT(0xb1)";
-		}else if(type==0xb2) {	//FC_TRANSMIT_AS_PTR
+		}else if(type==(byte)(0xb2 & 0xff)) {	//FC_TRANSMIT_AS_PTR
 			result	+= "FC_TRANSMIT_AS_PTR(0xb2)";
-		}else if(type==0xb3) {	//FC_REPRESENT_AS_PTR
+		}else if(type==(byte)(0xb3 & 0xff)) {	//FC_REPRESENT_AS_PTR
 			result	+= "FC_REPRESENT_AS_PTR(0xb3)";
-		}else if(type==0xb4) {	//FC_USER_MARSHAL
+		}else if(type==(byte)(0xb4 & 0xff)) {	//FC_USER_MARSHAL
 			result	+= "FC_USER_MARSHAL(0xb4)";
-		}else if(type==0xb5) {	//FC_PIPE
+		}else if(type==(byte)(0xb5 & 0xff)) {	//FC_PIPE
 			result	+= "FC_PIPE(0xb5)";
-		}else if(type==0xb6) {	//FC_BLKHOLE
+		}else if(type==(byte)(0xb6 & 0xff)) {	//FC_BLKHOLE
 			result	+= "FC_BLKHOLE(0xb6)";
-		}else if(type==0xb7) {	//FC_RANGE
+		}else if(type==(byte)(0xb7 & 0xff)) {	//FC_RANGE
 			result	+= "FC_RANGE(0xb7)";
-		}else if(type==0xb8) {	//FC_INT3264
+		}else if(type==(byte)(0xb8 & 0xff)) {	//FC_INT3264
 			result	+= "FC_INT3264(0xb8)";
-		}else if(type==0xb9) {	//FC_UINT3264
+		}else if(type==(byte)(0xb9 & 0xff)) {	//FC_UINT3264
 			result	+= "FC_UINT3264(0xb9)";
-		}else if(type==0xba) {	//FC_END_OF_UNIVERSE
+		}else if(type==(byte)(0xba & 0xff)) {	//FC_END_OF_UNIVERSE
 			result	+= "FC_END_OF_UNIVERSE(0xba)";
 		}else {
 			result	+= "unknown type";
@@ -11694,7 +11694,7 @@ public class ApplicationController implements Initializable {
 			result	+= "FC_TOP_LEVEL_CONFORMANCE(0x20)";
 		}else if(type==0x40) {	//FC_CONSTANT_CONFORMANCE
 			result	+= "FC_CONSTANT_CONFORMANCE(0x40)";
-		}else if(type==0x80) {	//FC_TOP_LEVEL_MULTID_CONFORMANCE
+		}else if(type==(byte)(0x80 & 0xff)) {	//FC_TOP_LEVEL_MULTID_CONFORMANCE
 			result	+= "FC_TOP_LEVEL_MULTID_CONFORMANCE(0x80)";
 		}else {
 			result	+= "unknown type";
@@ -11819,35 +11819,35 @@ public class ApplicationController implements Initializable {
 			result	+= "FC64_CALLBACK_HANDLE(0x74)";
 		}else if(type==0x75) {	//FC64_SUPPLEMENT
 			result	+= "FC64_SUPPLEMENT(0x75)";
-		}else if(type==0x80) {	//FC64_NO_REPEAT
+		}else if(type==(byte)(0x80 & 0xff)) {	//FC64_NO_REPEAT
 			result	+= "FC64_NO_REPEAT(0x80)";
-		}else if(type==0x81) {	//FC64_FIXED_REPEAT
+		}else if(type==(byte)(0x81 & 0xff)) {	//FC64_FIXED_REPEAT
 			result	+= "FC64_FIXED_REPEAT(0x81)";
-		}else if(type==0x82) {	//FC64_VARIABLE_REPEAT
+		}else if(type==(byte)(0x82 & 0xff)) {	//FC64_VARIABLE_REPEAT
 			result	+= "FC64_VARIABLE_REPEAT(0x82)";
-		}else if(type==0x83) {	//FC64_FIXED_OFFSET
+		}else if(type==(byte)(0x83 & 0xff)) {	//FC64_FIXED_OFFSET
 			result	+= "FC64_FIXED_OFFSET(0x83)";
-		}else if(type==0x84) {	//FC64_VARIABLE_OFFSET
+		}else if(type==(byte)(0x84 & 0xff)) {	//FC64_VARIABLE_OFFSET
 			result	+= "FC64_VARIABLE_OFFSET(0x84)";
-		}else if(type==0x90) {	//FC64_STRUCTPADN
+		}else if(type==(byte)(0x90 & 0xff)) {	//FC64_STRUCTPADN
 			result	+= "FC64_STRUCTPADN(0x90)";
-		}else if(type==0x91) {	//FC64_EMBEDDED_COMPLEX
+		}else if(type==(byte)(0x91 & 0xff)) {	//FC64_EMBEDDED_COMPLEX
 			result	+= "FC64_EMBEDDED_COMPLEX(0x91)";
-		}else if(type==0x92) {	//FC64_BUFFER_ALIGN
+		}else if(type==(byte)(0x92 & 0xff)) {	//FC64_BUFFER_ALIGN
 			result	+= "FC64_BUFFER_ALIGN(0x92)";
-		}else if(type==0x93) {	//FC64_END
+		}else if(type==(byte)(0x93 & 0xff)) {	//FC64_END
 			result	+= "FC64_END(0x93)";
-		}else if(type==0xa0) {	//FC64_TRANSMIT_AS
+		}else if(type==(byte)(0xa0 & 0xff)) {	//FC64_TRANSMIT_AS
 			result	+= "FC64_TRANSMIT_AS(0xa0)";
-		}else if(type==0xa1) {	//FC64_REPRESENT_AS
+		}else if(type==(byte)(0xa1 & 0xff)) {	//FC64_REPRESENT_AS
 			result	+= "FC64_REPRESENT_AS(0xa1)";
-		}else if(type==0xa2) {	//FC64_USER_MARSHAL
+		}else if(type==(byte)(0xa2 & 0xff)) {	//FC64_USER_MARSHAL
 			result	+= "FC64_USER_MARSHAL(0xa2)";
-		}else if(type==0xa3) {	//FC64_PIPE
+		}else if(type==(byte)(0xa3 & 0xff)) {	//FC64_PIPE
 			result	+= "FC64_PIPE(0xa3)";
-		}else if(type==0xa4) {	//FC64_RANGE
+		}else if(type==(byte)(0xa4 & 0xff)) {	//FC64_RANGE
 			result	+= "FC64_RANGE(0xa4)";
-		}else if(type==0xa5) {	//FC64_PAD
+		}else if(type==(byte)(0xa5 & 0xff)) {	//FC64_PAD
 			result	+= "FC64_PAD(0xa5)";
 		}else {
 			result	+= "unknown type";
@@ -14825,11 +14825,11 @@ public class ApplicationController implements Initializable {
 					analysis	+= " =>";
 					if((upper_4_bits&0xc0)==0x00) {	// no pointer
 						analysis	+= "no pointer(0x00), ";
-					}else if((upper_4_bits&0xc0)==0x40)	{	//USER_MARSHAL_REF
+					}else if((byte)(upper_4_bits&0xc0)==0x40)	{	//USER_MARSHAL_REF
 						analysis	+= "USER_MARSHAL_REF(0x40), ";
-					}else if((upper_4_bits&0xc0)==0x80) {	//USER_MARSHAL_UNIQUE
+					}else if((byte)(upper_4_bits&0xc0)==(byte)(0x80 & 0xff)) {	//USER_MARSHAL_UNIQUE
 						analysis	+= "USER_MARSHAL_UNIQUE(0x80), ";
-					}else if((upper_4_bits&0xc0)==0xc0) {	//USER_MARSHAL_POINTER
+					}else if((byte)(upper_4_bits&0xc0)==(byte)(0xc0 & 0xff)) {	//USER_MARSHAL_POINTER
 						analysis	+= "USER_MARSHAL_POINTER(0xc0), ";
 					}
 					if((upper_4_bits&0x20)!= 0) {	//USER_MARSHAL_IID
@@ -15696,35 +15696,35 @@ public class ApplicationController implements Initializable {
 
 			}else if(vb==0x75) {	//FC64_SUPPLEMENT(0x75)
 
-			}else if(vb==0x80) {	//FC64_NO_REPEAT(0x80)
+			}else if(vb==(byte)(0x80 & 0xff)) {	//FC64_NO_REPEAT(0x80)
 				size	= makeNdr64NoRepeatFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0x81) {	//FC64_FIXED_REPEAT(0x81)
+			}else if(vb==(byte)(0x81 & 0xff)) {	//FC64_FIXED_REPEAT(0x81)
 				size	= makeNdr64FixedRepeatFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0x82) {	//FC64_VARIABLE_REPEAT(0x82)
+			}else if(vb==(byte)(0x82 & 0xff)) {	//FC64_VARIABLE_REPEAT(0x82)
 				size	= makeNdr64RepeatFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0x83) {	//FC64_FIXED_OFFSET(0x83)
+			}else if(vb==(byte)(0x83 & 0xff)) {	//FC64_FIXED_OFFSET(0x83)
 
-			}else if(vb==0x84) {	//FC64_VARIABLE_OFFSET(0x84)
+			}else if(vb==(byte)(0x84 & 0xff)) {	//FC64_VARIABLE_OFFSET(0x84)
 
-			}else if(vb==0x90) {	//FC64_STRUCTPADN(0x90)
+			}else if(vb==(byte)(0x90 & 0xff)) {	//FC64_STRUCTPADN(0x90)
 
-			}else if(vb==0x91) {	//FC64_EMBEDDED_COMPLEX(0x91)
+			}else if(vb==(byte)(0x91 & 0xff)) {	//FC64_EMBEDDED_COMPLEX(0x91)
 				size	= makeNdr64EmbeddedComplexFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0x92) {	//FC64_BUFFER_ALIGN(0x92)
+			}else if(vb==(byte)(0x92 & 0xff)) {	//FC64_BUFFER_ALIGN(0x92)
 				size	= makeNdr64BufferAlignFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0x93) {	//FC64_END(0x93)
+			}else if(vb==(byte)(0x93 & 0xff)) {	//FC64_END(0x93)
 
-			}else if(vb==0xa0) {	//FC64_TRANSMIT_AS(0xa0)
+			}else if(vb==(byte)(0xa0 & 0xff)) {	//FC64_TRANSMIT_AS(0xa0)
 				size	= makeNdr64TransmitAsFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0xa1) {	//FC64_REPRESENT_AS(0xa1)
+			}else if(vb==(byte)(0xa1 & 0xff)) {	//FC64_REPRESENT_AS(0xa1)
 				size	= makeNdr64RepresentAsFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0xa2) {	//FC64_USER_MARSHAL(0xa2)
+			}else if(vb==(byte)(0xa2 & 0xff)) {	//FC64_USER_MARSHAL(0xa2)
 				size	= makeNdr64UserMarshalFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0xa3) {	//FC64_PIPE(0xa3)
+			}else if(vb==(byte)(0xa3 & 0xff)) {	//FC64_PIPE(0xa3)
 				size	= makeNdr64PipeFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0xa4) {	//FC64_RANGE(0xa4)
+			}else if(vb==(byte)(0xa4 & 0xff)) {	//FC64_RANGE(0xa4)
 				size	= makeNdr64RangeFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0xa5) {	//FC64_PAD(0xa5)
+			}else if(vb==(byte)(0xa5 & 0xff)) {	//FC64_PAD(0xa5)
 
 			}
 		}
@@ -15904,11 +15904,11 @@ public class ApplicationController implements Initializable {
 
 			if((vb>=0x01 && vb<=0x0e) || (vb>=0x10 && vb<=0x13)) {	//FC64_UINT8(0x1), FC64_INT8(0x2), FC64_UINT16(0x3), FC64_INT16,(0x4), FC64_INT32(0x5), FC64_UINT32(0x6), FC64_INT64(0x7), FC64_UINT64(0x8), FC64_INT128(0x9), FC64_UINT128(0xa), FC64_FLOAT32(0xb), FC64_FLOAT64(0xc), FC64_FLOAT80(0xd), FC64_FLOAT128(0xe), FC64_CHAR(0x10), FC64_WCHAR(0x11), FC64_IGNORE(0x12), FC64_ERROR_STATUS_T(0x13)
 				size	= makeNdr64SimpleMemberFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0x91) {	//FC64_EMBEDDED_COMPLEX(0x91)
+			}else if(vb==(byte)(0x91 & 0xff)) {	//FC64_EMBEDDED_COMPLEX(0x91)
 				size	= makeNdr64EmbeddedComplexFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0x92) {	//FC64_BUFFER_ALIGN(0x92)
+			}else if(vb==(byte)(0x92 & 0xff)) {	//FC64_BUFFER_ALIGN(0x92)
 				size	= makeNdr64BufferAlignFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==0xa5) {	//FC64_PAD(0xa5)
+			}else if(vb==(byte)(0xa5 & 0xff)) {	//FC64_PAD(0xa5)
 				size	= makeNdr64MempadFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 //			}else if(vb==)	{	//
 //				size	= makeNdr64SimpleRegionFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
@@ -16156,7 +16156,9 @@ public class ApplicationController implements Initializable {
 			for(int i=offset+size-1; i>=offset; i--){
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
+			vl			= getStringToLong(value, false);
 			analysis	= "";
+			analysis	+= vl;
 			notes		= NDR64_RANGE_FORMAT_MinValueNotes;
 			beforesize	= size;
 
@@ -16177,7 +16179,9 @@ public class ApplicationController implements Initializable {
 			for(int i=offset+size-1; i>=offset; i--){
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
+			vl			= getStringToLong(value, false);
 			analysis	= "";
+			analysis	+= vl;
 			notes		= NDR64_RANGE_FORMAT_MaxValueNotes;
 			beforesize	= size;
 
