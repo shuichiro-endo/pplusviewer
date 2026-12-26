@@ -56,9 +56,11 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableColumn;
+import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
 
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -3786,6 +3788,14 @@ public class ApplicationController implements Initializable {
 		}
 	};
 
+	private void setExpandedRecursively(TreeItem<WinPE32TreeTableRecord> item, boolean expanded) {
+		item.setExpanded(expanded);
+
+		for(TreeItem<WinPE32TreeTableRecord> child: item.getChildren()) {
+			setExpandedRecursively(child, expanded);
+		}
+	}
+
 	private void win32PETreeTableShow() {
 
 		/*
@@ -3976,7 +3986,36 @@ public class ApplicationController implements Initializable {
 		idWinPE32TreeTableView.getColumns().set(7, idWinPE32TreeTableColumnAnalysis);
 		idWinPE32TreeTableView.getColumns().set(8, idWinPE32TreeTableColumnNotes);
 
-		idWinPE32TreeTableColumnName.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
+		idWinPE32TreeTableColumnName.setCellFactory(column -> {
+			TextFieldTreeTableCell<WinPE32TreeTableRecord, String> cell	= new TextFieldTreeTableCell<>(TextFormatter.IDENTITY_STRING_CONVERTER);
+
+			MenuItem expandItem	= new MenuItem("Expand All");
+			expandItem.setOnAction(event -> {
+				TreeItem<WinPE32TreeTableRecord> item	= cell.getTreeTableRow().getTreeItem();
+				if(item != null) {
+					setExpandedRecursively(item, true);
+				}
+			});
+
+			MenuItem collapseItem	= new MenuItem("Collapse All");
+			collapseItem.setOnAction(event -> {
+				TreeItem<WinPE32TreeTableRecord> item	= cell.getTreeTableRow().getTreeItem();
+				if(item != null) {
+					setExpandedRecursively(item, false);
+				}
+			});
+
+			ContextMenu menu = new ContextMenu(expandItem, collapseItem);
+
+			cell.setOnContextMenuRequested(event -> {
+				if(!cell.isEmpty()) {
+					menu.show(cell, event.getScreenX(), event.getScreenY());
+					event.consume();
+				}
+			});
+
+			return cell;
+		});
 		idWinPE32TreeTableColumnCheck.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
 		idWinPE32TreeTableColumnRaw.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
 		idWinPE32TreeTableColumnRVA.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
@@ -3987,6 +4026,8 @@ public class ApplicationController implements Initializable {
 		idWinPE32TreeTableColumnNotes.setCellFactory(TextFieldTreeTableCell.forTreeTableColumn());
 
 		idWinPE32TreeTableView.expandedItemCountProperty();
+
+
 
 		boolean	b	= false;
 
