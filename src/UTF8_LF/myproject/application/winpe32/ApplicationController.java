@@ -203,6 +203,12 @@ public class ApplicationController implements Initializable {
 	private TableColumn<BinTableRecord, String> idBinF;
 
 	@FXML
+	private Button idFontSizeIncrease;
+
+	@FXML
+	private Button idFontSizeDecrease;
+
+	@FXML
 	private Button idRerun;
 
 	@FXML
@@ -310,6 +316,9 @@ public class ApplicationController implements Initializable {
 	//検索
 	private List<TreeItem<WinPE32TreeTableRecord>> matches	= null;
 	private int matchesIndex	= 0;
+
+	//フォントサイズ
+	private double fontSize	= 12;
 
 	//notes
 	//IMAGE_DOS_HEADER notes
@@ -1643,6 +1652,18 @@ public class ApplicationController implements Initializable {
 
 			}
 		}
+	}
+
+	@FXML
+	protected void onFontSizeIncrease(ActionEvent evt) {
+		fontSize	= Math.min(fontSize + 1, 36);
+		idWinPE32TreeTableView.setStyle("-fx-font-size: " + fontSize + "px;");
+	}
+
+	@FXML
+	protected void onFontSizeDecrease(ActionEvent evt) {
+		fontSize	= Math.max(fontSize - 1, 8);
+		idWinPE32TreeTableView.setStyle("-fx-font-size: " + fontSize + "px;");
 	}
 
 	@FXML
@@ -4027,7 +4048,8 @@ public class ApplicationController implements Initializable {
 
 		idWinPE32TreeTableView.expandedItemCountProperty();
 
-
+		//フォントサイズ設定
+		idWinPE32TreeTableView.setStyle("-fx-font-size: " + fontSize + "px;");
 
 		boolean	b	= false;
 

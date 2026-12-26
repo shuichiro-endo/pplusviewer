@@ -89,6 +89,8 @@
                <children>
                   <ToolBar prefWidth="300.0" styleClass="winpe32-toolbar" >
                     <items>
+                      <Button fx:id="idFontSizeIncrease" prefWidth="30.0" mnemonicParsing="false" onAction="#onFontSizeIncrease" text="+" />
+                      <Button fx:id="idFontSizeDecrease" prefWidth="30.0" mnemonicParsing="false" onAction="#onFontSizeDecrease" text="-" />
                       <Button fx:id="idRerun" mnemonicParsing="false" onAction="#onRerun" text="Rerun" />
                       <Button fx:id="idDump" mnemonicParsing="false" onAction="#onDump" text="Dump" />
                     </items>
