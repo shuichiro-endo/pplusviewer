@@ -619,6 +619,7 @@ public class ApplicationController implements Initializable {
 	//SizeDescription notes
 	private String SizeDescriptionNotes								= "";
 	private String SizeDescription_FlagNotes						= "";
+	private String SizeDescription_PaddingNotes						= "";
 
 	//NDR64_PROC_FORMAT notes
 	private String NDR64_PROC_FORMATNotes							= "";
@@ -929,6 +930,7 @@ public class ApplicationController implements Initializable {
 	private String NDR64_RANGED_STRING_FORMATNotes					= "";
 	private String NDR64_RANGED_STRING_FORMAT_HeaderNotes			= "";
 	private String NDR64_RANGED_STRING_FORMAT_ReservedNotes			= "";
+	private String NDR64_RANGED_STRING_FORMAT_PaddingNotes			= "";
 	private String NDR64_RANGED_STRING_FORMAT_MinNotes				= "";
 	private String NDR64_RANGED_STRING_FORMAT_MaxNotes				= "";
 
@@ -16134,6 +16136,7 @@ public class ApplicationController implements Initializable {
 		String notes	= "";
 
 		//保存用
+		int flag		= 0;
 		int pos2		= 0;
 		int sizeCount	= 0;
 
@@ -16171,6 +16174,7 @@ public class ApplicationController implements Initializable {
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
 			v			= getStringToInt(value, false);
+			flag		= v;
 			analysis	= "";
 			notes		= SizeDescription_FlagNotes;
 			beforesize	= size;
@@ -16181,10 +16185,32 @@ public class ApplicationController implements Initializable {
 			SizeDescriptionItem.getChildren().add(FlagItem);
 
 
+			if((flag&0x4)!=0 && (raw+beforesize)%8!=0) {	//FC64_RANGE(0xa4)?
+				//0x04	?	Padding
+				name	= "Padding";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				size	= 8-(raw%8);
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				analysis	= "";
+				notes		= SizeDescription_PaddingNotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord Padding					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> PaddingItem	= new TreeItem<>(Padding);
+//				PaddingItem.setExpanded(true);
+				SizeDescriptionItem.getChildren().add(PaddingItem);
+			}
+
 			offset	+= beforesize;
 			vb	= data[offset];
 
-			while(vb>=0x1 && vb<=0x5) {
+			while((vb>=0x1 && vb<=0x5) || vb==(byte)(0xa4 & 0xff)) {
 				if(vb==0x1) {	//FC_EXPR_CONST32(1)
 					size	= makeNdr64ExprConst32(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 					break;
@@ -16198,6 +16224,8 @@ public class ApplicationController implements Initializable {
 					size	= makeNdr64ExprOperator(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}else if(vb==0x5) {	//FC_EXPR_NOOP(5)
 					size	= makeNdr64ExprNoop(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}else if(vb==(byte)(0xa4 & 0xff)) {	//FC64_RANGE(0xa4)
+					size	= makeNdr64RangeFormat(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				}
 
 				offset	+= size;
@@ -22611,7 +22639,6 @@ public class ApplicationController implements Initializable {
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
 			vb	= data[offset];
-			flags	= vb;
 			analysis	= "";
 			analysis	+= "0x" + String.format("%02X", vb).toUpperCase();
 			analysis	+= " =>" + matchNdr64Type(vb) + "\n";
@@ -22639,6 +22666,7 @@ public class ApplicationController implements Initializable {
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
 			vb	= data[offset];
+			flags	= vb;
 			analysis	= "";
 			if((vb&0x1)!=0) {
 				analysis	+= "IsSized(0x1)\n";
@@ -22800,7 +22828,7 @@ public class ApplicationController implements Initializable {
 				}
 
 
-				//0xXX	PNDR64_FORMAT	SizeDescription
+				//0x08	PNDR64_FORMAT	SizeDescription
 				name	= "SizeDescription";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
@@ -22852,6 +22880,29 @@ public class ApplicationController implements Initializable {
 				TreeItem<WinPE32TreeTableRecord> ReservedItem	= new TreeItem<>(Reserved);
 //				ReservedItem.setExpanded(true);
 				NDR64_NON_CONFORMANT_STRING_FORMATItem.getChildren().add(ReservedItem);
+
+
+				if((raw+beforesize)%8!=0) {
+					//0x08	?	Padding
+					name	= "Padding";
+					rawAddr	+= beforesize;
+					raw		= rawAddr;
+					rva		+= beforesize;
+					offset	+= beforesize;
+					size	= 8-(raw%8);
+					value	= "";
+					for(int i=offset+size-1; i>=offset; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					analysis	= "";
+					notes		= NDR64_RANGED_STRING_FORMAT_PaddingNotes;
+					beforesize	= size;
+
+					WinPE32TreeTableRecord Padding					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+					TreeItem<WinPE32TreeTableRecord> PaddingItem	= new TreeItem<>(Padding);
+//					PaddingItem.setExpanded(true);
+					NDR64_NON_CONFORMANT_STRING_FORMATItem.getChildren().add(PaddingItem);
+				}
 
 
 				//0x08	NDR64_UINT64	Min
@@ -23029,7 +23080,7 @@ public class ApplicationController implements Initializable {
 				}
 
 
-				//0xXX	PNDR64_FORMAT	SizeDescription
+				//0x08	PNDR64_FORMAT	SizeDescription
 				name	= "SizeDescription";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
@@ -23081,6 +23132,29 @@ public class ApplicationController implements Initializable {
 				TreeItem<WinPE32TreeTableRecord> ReservedItem	= new TreeItem<>(Reserved);
 //				ReservedItem.setExpanded(true);
 				NDR64_CONFORMANT_STRING_FORMATItem.getChildren().add(ReservedItem);
+
+
+				if((raw+beforesize)%8!=0) {
+					//0x08	?	Padding
+					name	= "Padding";
+					rawAddr	+= beforesize;
+					raw		= rawAddr;
+					rva		+= beforesize;
+					offset	+= beforesize;
+					size	= 8-(raw%8);
+					value	= "";
+					for(int i=offset+size-1; i>=offset; i--){
+						value	+= String.format("%02X", data[i]).toUpperCase();
+					}
+					analysis	= "";
+					notes		= NDR64_RANGED_STRING_FORMAT_PaddingNotes;
+					beforesize	= size;
+
+					WinPE32TreeTableRecord Padding					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+					TreeItem<WinPE32TreeTableRecord> PaddingItem	= new TreeItem<>(Padding);
+//					PaddingItem.setExpanded(true);
+					NDR64_CONFORMANT_STRING_FORMATItem.getChildren().add(PaddingItem);
+				}
 
 
 				//0x08	NDR64_UINT64	Min
