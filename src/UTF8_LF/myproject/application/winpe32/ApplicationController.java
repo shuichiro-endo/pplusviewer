@@ -621,6 +621,9 @@ public class ApplicationController implements Initializable {
 	private String SizeDescription_FlagNotes						= "";
 	private String SizeDescription_PaddingNotes						= "";
 
+	//NDR64_POINTER_LAYOUT note
+	private String NDR64_POINTER_LAYOUT_FC64_ENDNotes				= "";
+
 	//NDR64_PROC_FORMAT notes
 	private String NDR64_PROC_FORMATNotes							= "";
 	private String NDR64_PROC_FORMAT_FlagsNotes						= "";
@@ -15713,25 +15716,106 @@ public class ApplicationController implements Initializable {
 
 		//保存用
 		int pos2		= 0;
+		byte flags		= 0;
 
 
 		if(magicNumber.equals("020B")){	//PE32+
 			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
 			offset	= pos;
-			vb	= data[pos];
+			vb		= data[pos];
 
 			if((vb>=0x01 && vb<=0x0e) || (vb>=0x10 && vb<=0x13)) {	//FC64_UINT8(0x1), FC64_INT8(0x2), FC64_UINT16(0x3), FC64_INT16,(0x4), FC64_INT32(0x5), FC64_UINT32(0x6), FC64_INT64(0x7), FC64_UINT64(0x8), FC64_INT128(0x9), FC64_UINT128(0xa), FC64_FLOAT32(0xb), FC64_FLOAT64(0xc), FC64_FLOAT80(0xd), FC64_FLOAT128(0xe), FC64_CHAR(0x10), FC64_WCHAR(0x11), FC64_IGNORE(0x12), FC64_ERROR_STATUS_T(0x13)
 				size	= makeNdr64SimpleType(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 			}else if(vb==0x14 || vb==0x20 || vb==0x21 || vb==0x22 || vb==0x23 || vb==0x24) {	//FC64_POINTER(0x14), FC64_RP(0x20), FC64_UP(0x21), FC64_OP(0x22), FC64_FP(0x23), FC64_IP(0x24)
-				size	= makeNdr64PointerFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				size	= makeNdr64PointerFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset, 1);
 			}else if(vb==0x30 || vb==0x31) {	//FC64_STRUCT(0x30), FC64_PSTRUCT(0x31)
 				size	= makeNdr64StructureHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+
+				flags	= data[pos+2];
+				if((flags&0x1)!=0) {	//HasPointerInfo(0x1)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64PointerLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
+				if((flags&0x2)!=0) {	//HasMemberInfo(0x2)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64MemberLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
 			}else if(vb==0x32 || vb==0x33) {	//FC64_CONF_STRUCT(0x32), FC64_CONF_PSTRUCT(0x33)
 				size	= makeNdr64ConfStructureHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+
+				flags	= data[pos+2];
+				if((flags&0x1)!=0) {	//HasPointerInfo(0x1)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64PointerLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
+				if((flags&0x2)!=0) {	//HasMemberInfo(0x2)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64MemberLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
 			}else if(vb==0x34 || vb==0x35) {	//FC64_BOGUS_STRUCT(0x34), FC64_FORCED_BOGUS_STRUCT(0x35)
 				size	= makeNdr64BogusStructureHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+
+				flags	= data[pos+2];
+				if((flags&0x1)!=0) {	//HasPointerInfo(0x1)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64PointerLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
+				if((flags&0x2)!=0) {	//HasMemberInfo(0x2)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64MemberLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
 			}else if(vb==0x36 || vb==0x37) {	//FC64_CONF_BOGUS_STRUCT(0x36), FC64_FORCED_CONF_BOGUS_STRUCT(0x37)
 				size	= makeNdr64ConfBogusStructureHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+
+				flags	= data[pos+2];
+				if((flags&0x1)!=0) {	//HasPointerInfo(0x1)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64PointerLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
+				if((flags&0x2)!=0) {	//HasMemberInfo(0x2)
+					offset	+= size;
+
+					if((offset%8)!=0) {	//Padding
+						offset	+= 8-(offset%8);
+					}
+
+					size	= makeNdr64MemberLayout(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
 			}else if(vb==0x3c) {	//FC64_SYSTEM_HANDLE(0x3c)
 				size	= makeNdr64SystemHandleFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 			}else if(vb==0x40) {	//FC64_FIX_ARRAY(0x40)
@@ -15758,16 +15842,6 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64NonConformantStringFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 			}else if(vb==0x63 || vb==0x64 || vb==0x65) {	//FC64_CONF_CHAR_STRING(0x63), FC64_CONF_WCHAR_STRING(0x64), FC64_CONF_STRUCT_STRING(0x65)
 				size	= makeNdr64ConformantStringFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-//			}else if(vb==0x70) {	//FC64_BIND_CONTEXT(0x70)
-//
-//			}else if(vb==0x71) {	//FC64_BIND_GENERIC(0x71)
-//
-//			}else if(vb==0x72) {	//FC64_BIND_PRIMITIVE(0x72)
-//
-//			}else if(vb==0x73) {	//FC64_AUTO_HANDLE(0x73)
-//
-//			}else if(vb==0x74) {	//FC64_CALLBACK_HANDLE(0x74)
-//
 			}else if(vb==0x75) {	//FC64_SUPPLEMENT(0x75)
 
 			}else if(vb==(byte)(0x80 & 0xff)) {	//FC64_NO_REPEAT(0x80)
@@ -15786,8 +15860,6 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64EmbeddedComplexFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 			}else if(vb==(byte)(0x92 & 0xff)) {	//FC64_BUFFER_ALIGN(0x92)
 				size	= makeNdr64BufferAlignFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==(byte)(0x93 & 0xff)) {	//FC64_END(0x93)
-
 			}else if(vb==(byte)(0xa0 & 0xff)) {	//FC64_TRANSMIT_AS(0xa0)
 				size	= makeNdr64TransmitAsFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 			}else if(vb==(byte)(0xa1 & 0xff)) {	//FC64_REPRESENT_AS(0xa1)
@@ -15804,7 +15876,7 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
-	private void makeConfDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+	private void makeNdr64ConfDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -15906,7 +15978,7 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
-	private void makeVarDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+	private void makeNdr64VarDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -16008,7 +16080,7 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
-	private void makeOffsetDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+	private void makeNdr64OffsetDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -16110,7 +16182,7 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
-	private void makeSizeDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+	private void makeNdr64SizeDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -16265,19 +16337,64 @@ public class ApplicationController implements Initializable {
 
 		//保存用
 		int pos2		= 0;
+		int off			= 0;
 		int sizeCount	= 0;
 
 
 		if(magicNumber.equals("020B")){	//PE32+
 			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
 			offset	= pos;
-			vb	= data[pos];
+			vb	= data[offset];
 
-			if(vb==0x14 || vb==0x20 || vb==0x21 || vb==0x22 || vb==0x23 || vb==0x24) {	//FC64_POINTER(0x14), FC64_RP(0x20), FC64_UP(0x21), FC64_OP(0x22), FC64_FP(0x23), FC64_IP(0x24)
-				size	= makeNdr64PointerFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+			while(vb!=(byte)(0x93 & 0xff)) {	//FC64_END(0x93)
+				if(vb==(byte)(0x80 & 0xff)) {	//FC64_NO_REPEAT(0x80)
+					size	= makeNdr64NoRepeatFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+
+					offset	+= size;
+					off		= makeNdr64PointerInstanceHeaderFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+
+					offset	+= off;
+					size	= makeNdr64PointerFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset, 2);
+				}else if(vb==(byte)(0x81 & 0xff)) {	//FC64_FIXED_REPEAT(0x81)
+
+
+
+				}else if(vb==(byte)(0x82 & 0xff)) {	//FC64_VARIABLE_REPEAT(0x82)
+
+
+				}else {
+					break;
+				}
+
+				offset	+= size;
+				vb	= data[offset];
 			}
 
-			sizeCount	= size;
+			if(vb==(byte)(0x93 & 0xff)) {	//FC64_END(0x93)
+				//0xXX	NDR64_FORMAT_CHAR	FC64_END
+				name	= "FC64_END";
+				rawAddr	= startSectionRawAddr + offset;
+				raw		= rawAddr;
+				rva		= startSectionRVA + offset;
+				size	= BYTE;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				vb			= data[offset];
+				analysis	= "";
+				analysis	+= "0x" + String.format("%02X", vb).toUpperCase();
+				analysis	+= " =>" + matchNdr64Type(vb) + "\n";
+				notes		= NDR64_POINTER_LAYOUT_FC64_ENDNotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord FC64_END					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> FC64_ENDItem	= new TreeItem<>(FC64_END);
+//				FC64_ENDItem.setExpanded(true);
+				item.getChildren().add(FC64_ENDItem);
+			}
+
+			sizeCount	= offset + beforesize - pos;
 		}
 
 		return sizeCount;
@@ -16315,21 +16432,25 @@ public class ApplicationController implements Initializable {
 		if(magicNumber.equals("020B")){	//PE32+
 			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
 			offset	= pos;
-			vb	= data[pos];
 
-			if((vb>=0x01 && vb<=0x0e) || (vb>=0x10 && vb<=0x13)) {	//FC64_UINT8(0x1), FC64_INT8(0x2), FC64_UINT16(0x3), FC64_INT16,(0x4), FC64_INT32(0x5), FC64_UINT32(0x6), FC64_INT64(0x7), FC64_UINT64(0x8), FC64_INT128(0x9), FC64_UINT128(0xa), FC64_FLOAT32(0xb), FC64_FLOAT64(0xc), FC64_FLOAT80(0xd), FC64_FLOAT128(0xe), FC64_CHAR(0x10), FC64_WCHAR(0x11), FC64_IGNORE(0x12), FC64_ERROR_STATUS_T(0x13)
-				size	= makeNdr64SimpleMemberFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==(byte)(0x91 & 0xff)) {	//FC64_EMBEDDED_COMPLEX(0x91)
-				size	= makeNdr64EmbeddedComplexFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==(byte)(0x92 & 0xff)) {	//FC64_BUFFER_ALIGN(0x92)
-				size	= makeNdr64BufferAlignFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}else if(vb==(byte)(0xa5 & 0xff)) {	//FC64_PAD(0xa5)
-				size	= makeNdr64MempadFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-//			}else if(vb==)	{	//
-//				size	= makeNdr64SimpleRegionFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-			}
+			do {
+				offset	+= size;
+				vb	= data[offset];
 
-			sizeCount	= size;
+				if(vb==(byte)(0x91 & 0xff)) {	//FC64_EMBEDDED_COMPLEX(0x91)
+					size	= makeNdr64EmbeddedComplexFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}else if(vb==(byte)(0x92 & 0xff)) {	//FC64_BUFFER_ALIGN(0x92)
+					size	= makeNdr64BufferAlignFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}else if(vb==(byte)(0xa5 & 0xff)) {	//FC64_PAD(0xa5)
+					size	= makeNdr64MempadFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+//				}else if(vb==)	{	//
+//					size	= makeNdr64SimpleRegionFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}else {
+					size	= makeNdr64SimpleMemberFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
+			}while(vb!=(byte)(0x93 & 0xff));	//FC64_END(0x93)
+
+			sizeCount	= offset - pos;
 		}
 
 		return sizeCount;
@@ -16410,6 +16531,8 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_SIMPLE_TYPE.setName(NDR64_SIMPLE_TYPE.getName() + ":" + matchNdr64Type(vb));
+
 
 			sizeCount	= offset + beforesize - pos;
 		}
@@ -16492,6 +16615,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_RANGE_FORMAT.setName(NDR64_RANGE_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_FORMAT_CHAR	RangeType
@@ -16687,6 +16811,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_CONTEXT_HANDLE_FORMAT.setName(NDR64_CONTEXT_HANDLE_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	ContextFlags
@@ -17439,6 +17564,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_SYSTEM_HANDLE_FORMAT.setName(NDR64_SYSTEM_HANDLE_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	HandleType
@@ -17515,7 +17641,7 @@ public class ApplicationController implements Initializable {
 		return sizeCount;
 	}
 
-	private int makeNdr64PointerFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
+	private int makeNdr64PointerFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos, int addNameFlag) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -17588,8 +17714,14 @@ public class ApplicationController implements Initializable {
 //			FormatCodeItem.setExpanded(true);
 			NDR64_POINTER_FORMATItem.getChildren().add(FormatCodeItem);
 
-			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			if(addNameFlag==1) {
+				//Name追加
+				item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+				NDR64_POINTER_FORMAT.setName(NDR64_POINTER_FORMAT.getName() + ":" + matchNdr64Type(vb));
+			}else if(addNameFlag==2) {
+				//Name追加
+				NDR64_POINTER_FORMAT.setName(NDR64_POINTER_FORMAT.getName() + ":" + matchNdr64Type(vb));
+			}
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -17769,7 +17901,7 @@ public class ApplicationController implements Initializable {
 			NDR64_NO_REPEAT_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_NO_REPEAT_FORMAT.setName(NDR64_NO_REPEAT_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -17839,6 +17971,105 @@ public class ApplicationController implements Initializable {
 		}
 
 		return sizeCount;
+	}
+
+	private int makeNdr64PointerInstanceHeaderFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
+
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		byte vb			= 0;
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		int pos2		= 0;
+		int off			= 0;
+
+
+		if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//NDR64_POINTER_INSTANCE_HEADER_FORMAT
+			name		= "NDR64_POINTER_INSTANCE_HEADER_FORMAT";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0x8;
+			value		= "";
+			analysis	= "";
+			notes		= NDR64_POINTER_INSTANCE_HEADER_FORMATNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord NDR64_POINTER_INSTANCE_HEADER_FORMAT					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> NDR64_POINTER_INSTANCE_HEADER_FORMATItem	= new TreeItem<>(NDR64_POINTER_INSTANCE_HEADER_FORMAT);
+//			NDR64_POINTER_INSTANCE_HEADER_FORMATItem.setExpanded(true);
+			item.getChildren().add(NDR64_POINTER_INSTANCE_HEADER_FORMATItem);
+
+
+			//0x00	NDR64_UINT32	Offset
+			name	= "Offset";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			off			= v;
+			analysis	= "";
+			analysis	= v + " bytes =>RVA=0x" + String.format("%08X", rva+v).toUpperCase();
+			notes		= NDR64_POINTER_INSTANCE_HEADER_FORMAT_OffsetNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Offset				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> OffsetItem	= new TreeItem<>(Offset);
+//			OffsetItem.setExpanded(true);
+			NDR64_POINTER_INSTANCE_HEADER_FORMATItem.getChildren().add(OffsetItem);
+
+
+			//0x04	NDR64_UINT32	Reserved
+			name	= "Reserved";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			analysis	= "";
+			notes		= NDR64_POINTER_INSTANCE_HEADER_FORMAT_ReservedNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Reserved				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> ReservedItem	= new TreeItem<>(Reserved);
+//			ReservedItem.setExpanded(true);
+			NDR64_POINTER_INSTANCE_HEADER_FORMATItem.getChildren().add(ReservedItem);
+		}
+
+		return off;
 	}
 
 	private int makeNdr64RepeatFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
@@ -17915,7 +18146,7 @@ public class ApplicationController implements Initializable {
 			NDR64_REPEAT_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_REPEAT_FORMAT.setName(NDR64_REPEAT_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_POINTER_REPEAT_FLAGS	Flags
@@ -18241,6 +18472,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_CONSTANT_IID_FORMAT.setName(NDR64_CONSTANT_IID_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -18417,6 +18649,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_IID_FORMAT.setName(NDR64_IID_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -18603,6 +18836,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_STRUCTURE_HEADER_FORMAT.setName(NDR64_STRUCTURE_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -18799,6 +19033,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_CONF_STRUCTURE_HEADER_FORMAT.setName(NDR64_CONF_STRUCTURE_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -19027,6 +19262,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_BOGUS_STRUCTURE_HEADER_FORMAT.setName(NDR64_BOGUS_STRUCTURE_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -19318,6 +19554,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_CONF_BOGUS_STRUCTURE_HEADER_FORMAT.setName(NDR64_CONF_BOGUS_STRUCTURE_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -19558,8 +19795,8 @@ public class ApplicationController implements Initializable {
 
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
-				//ConfDescription作成
-				makeConfDescription(ConfArrayDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				//NDR64_FORMAT作成
+				makeNdr64Format(ConfArrayDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -19642,7 +19879,7 @@ public class ApplicationController implements Initializable {
 			NDR64_SIMPLE_MEMBER_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_SIMPLE_MEMBER_FORMAT.setName(NDR64_SIMPLE_MEMBER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Reserved1
@@ -19788,7 +20025,7 @@ public class ApplicationController implements Initializable {
 			NDR64_MEMPAD_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_MEMPAD_FORMAT.setName(NDR64_MEMPAD_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Reserve1
@@ -19933,7 +20170,7 @@ public class ApplicationController implements Initializable {
 			NDR64_EMBEDDED_COMPLEX_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_EMBEDDED_COMPLEX_FORMAT.setName(NDR64_EMBEDDED_COMPLEX_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Reserve1
@@ -20112,7 +20349,7 @@ public class ApplicationController implements Initializable {
 			NDR64_BUFFER_ALIGN_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_BUFFER_ALIGN_FORMAT.setName(NDR64_BUFFER_ALIGN_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -20260,7 +20497,7 @@ public class ApplicationController implements Initializable {
 			NDR64_SIMPLE_REGION_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_SIMPLE_REGION_FORMAT.setName(NDR64_SIMPLE_REGION_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -20411,6 +20648,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_ENCAPSULATED_UNION.setName(NDR64_ENCAPSULATED_UNION.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Alignment
@@ -20631,6 +20869,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_NON_ENCAPSULATED_UNION.setName(NDR64_NON_ENCAPSULATED_UNION.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Alignment
@@ -21289,6 +21528,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_FIX_ARRAY_HEADER_FORMAT.setName(NDR64_FIX_ARRAY_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -21485,6 +21725,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_CONF_ARRAY_HEADER_FORMAT.setName(NDR64_CONF_ARRAY_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -21629,7 +21870,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//ConfDescription作成
-				makeConfDescription(ConfDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64ConfDescription(ConfDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -21713,6 +21954,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_CONF_VAR_ARRAY_HEADER_FORMAT.setName(NDR64_CONF_VAR_ARRAY_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -21857,7 +22099,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//ConfDescription作成
-				makeConfDescription(ConfDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64ConfDescription(ConfDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 
@@ -21889,7 +22131,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//VarDescription作成
-				makeVarDescription(VarDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64VarDescription(VarDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -21973,6 +22215,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_VAR_ARRAY_HEADER_FORMAT.setName(NDR64_VAR_ARRAY_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -22163,7 +22406,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//VarDescription作成
-				makeVarDescription(VarDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64VarDescription(VarDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -22247,6 +22490,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_BOGUS_ARRAY_HEADER_FORMAT.setName(NDR64_BOGUS_ARRAY_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_ALIGNMENT	Alignment
@@ -22505,7 +22749,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//ConfDescription作成
-				makeConfDescription(ConfDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64ConfDescription(ConfDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 
@@ -22537,7 +22781,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//VarDescription作成
-				makeVarDescription(VarDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64VarDescription(VarDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 
@@ -22569,7 +22813,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//OffsetDescription作成
-				makeOffsetDescription(OffsetDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64OffsetDescription(OffsetDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -22652,6 +22896,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			typeItem.getValue().setName(typeItem.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_STRING_HEADER_FORMAT.setName(NDR64_STRING_HEADER_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_STRING_FLAGS	Flags
@@ -22856,7 +23101,7 @@ public class ApplicationController implements Initializable {
 				pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 				if(pos2>0 && pos2<dataSize) {
 					//SizeDescription作成
-					makeSizeDescription(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+					makeNdr64SizeDescription(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 				}
 			}else if((flags&0x2)!=0) {	//IsRanged
 				NDR64_NON_CONFORMANT_STRING_FORMAT.setSize(String.format("%08X", 0x18).toUpperCase());
@@ -23108,7 +23353,7 @@ public class ApplicationController implements Initializable {
 				pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 				if(pos2>0 && pos2<dataSize) {
 					//SizeDescription作成
-					makeSizeDescription(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+					makeNdr64SizeDescription(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 				}
 			}else if((flags&0x2)!=0) {	//IsRanged
 				NDR64_CONFORMANT_STRING_FORMAT.setSize(String.format("%08X", 0x18).toUpperCase());
@@ -23335,7 +23580,7 @@ public class ApplicationController implements Initializable {
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
 				//SizeDescription作成
-				makeSizeDescription(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				makeNdr64SizeDescription(SizeDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -24360,6 +24605,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_TRANSMIT_AS_FORMAT.setName(NDR64_TRANSMIT_AS_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -24623,6 +24869,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_REPRESENT_AS_FORMAT.setName(NDR64_REPRESENT_AS_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -24886,6 +25133,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_USER_MARSHAL_FORMAT.setName(NDR64_USER_MARSHAL_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -25149,6 +25397,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_PIPE_FORMAT.setName(NDR64_PIPE_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -25411,6 +25660,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_RANGE_PIPE_FORMAT.setName(NDR64_RANGE_PIPE_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_UINT8	Flags
@@ -25719,6 +25969,7 @@ public class ApplicationController implements Initializable {
 
 			//Name追加
 			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
+			NDR64_TYPE_STRICT_CONTEXT_HANDLE.setName(NDR64_TYPE_STRICT_CONTEXT_HANDLE.getName() + ":" + matchNdr64Type(vb));
 
 
 			//0x01	NDR64_FORMAT_CHAR	RealFormatCode
