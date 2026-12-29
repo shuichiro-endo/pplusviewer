@@ -12,6 +12,7 @@ import java.io.PrintWriter;
 import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 
 import java.util.ResourceBundle;
 import java.util.regex.Pattern;
@@ -3840,6 +3841,109 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
+	private String quote(String value) {
+		if(value==null) {
+			return "null";
+		}
+
+		StringBuilder escaped = new StringBuilder("\"");
+		for(char c : value.toCharArray()) {
+			switch(c) {
+			case '"':
+				escaped.append("\\\"");
+				break;
+			case '\\':
+				escaped.append("\\\\");
+				break;
+			case '\b':
+				escaped.append("\\b");
+				break;
+			case '\f':
+				escaped.append("\\f");
+				break;
+			case '\n':
+				escaped.append("\\n");
+				break;
+			case '\r':
+				escaped.append("\\r");
+				break;
+			case '\t':
+				escaped.append("\\t");
+				break;
+			default:
+				if(c<0x20) {
+					escaped.append(String.format("\\u%04x", (int)c));
+				}else {
+					escaped.append(c);
+				}
+			}
+		}
+
+		return escaped.append('"').toString();
+	}
+
+	private void appendNodeRecursively(StringBuilder json, TreeItem<WinPE32TreeTableRecord> item) {
+		WinPE32TreeTableRecord record	= item.getValue();
+		json.append("{\"record\":{")
+			.append("\"Name\":").append(quote(record == null ? null : record.getName()))
+			.append(",\"Check\":").append(quote(record == null ? null : record.getCheck()))
+			.append(",\"Raw\":").append(quote(record == null ? null : record.getRaw()))
+			.append(",\"RVA\":").append(quote(record == null ? null : record.getRVA()))
+			.append(",\"Offset\":").append(quote(record == null ? null : record.getOffset()))
+			.append(",\"Size\":").append(quote(record == null ? null : record.getSize()))
+			.append(",\"Value\":").append(quote(record == null ? null : record.getValue()))
+			.append(",\"Analysis\":").append(quote(record == null ? null : record.getAnalysis()))
+			.append(",\"Notes\":").append(quote(record == null ? null : record.getNotes()))
+			.append("},\"children\":[");
+
+		for(int i=0; i<item.getChildren().size(); i++) {
+			if(i>0) {
+				json.append(',');
+			}
+
+			appendNodeRecursively(json, item.getChildren().get(i));
+		}
+
+		json.append("]}");
+	}
+
+	private void exportTreeItemAsJSON(TreeItem<WinPE32TreeTableRecord> item) {
+		File outputFile	= fileExportChooser.showSaveDialog(stage);
+
+		if(outputFile!=null){
+			try{
+				FileOutputStream fos		= new FileOutputStream(outputFile);
+				BufferedOutputStream bos	= new BufferedOutputStream(fos);
+
+				StringBuilder json	= new StringBuilder();
+				appendNodeRecursively(json, item);
+
+				bos.write(json.toString().getBytes(StandardCharsets.UTF_8));
+
+				bos.flush();
+				bos.close();
+
+			}catch(Exception e){
+
+				String message	= "An error occured.";
+//				message.concat("Please look at the error file(error.txt).");
+				idConsole.setText(message);
+
+				String alertType				= "ERROR";
+				String title					= "ERROR";
+				String headerText				= "ERROR";
+				String contentText				= "An error occured.";
+				StringWriter sw	= new StringWriter();
+				e.printStackTrace(new PrintWriter(sw));
+				String expandableContentText	= sw.toString();
+
+				alertMessageBox(alertType, title, headerText, contentText, expandableContentText);
+			}
+		}else{
+			idConsole.setText("Please select a file to export.");
+		}
+	}
+
 	private void win32PETreeTableShow() {
 
 		/*
@@ -4049,7 +4153,15 @@ public class ApplicationController implements Initializable {
 				}
 			});
 
-			ContextMenu menu = new ContextMenu(expandItem, collapseItem);
+			MenuItem exportJsonItem	= new MenuItem("Export TreeItem As JSON");
+			exportJsonItem.setOnAction(event -> {
+				TreeItem<WinPE32TreeTableRecord> item	= cell.getTreeTableRow().getTreeItem();
+				if(item != null) {
+					exportTreeItemAsJSON(item);
+				}
+			});
+
+			ContextMenu menu = new ContextMenu(expandItem, collapseItem, exportJsonItem);
 
 			cell.setOnContextMenuRequested(event -> {
 				if(!cell.isEmpty()) {

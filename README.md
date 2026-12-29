@@ -39,7 +39,7 @@ java --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls
 ## Example
 1. Run
     ```
-    java -Xmx4g -jar "P+Viewer3.0.37.jar"
+    java -Xmx4g -jar "P+Viewer3.0.38.jar"
     ```
 1. Open File([File]-[FileOpen])
 
@@ -52,6 +52,7 @@ java --module-path "C:\Java\javafx-sdk-26.0.1\lib" --add-modules javafx.controls
 
 ![003.jpg](./image/003.jpg)
 
+![004.jpg](./image/004.jpg)
 
 ## Additional Functions
 
