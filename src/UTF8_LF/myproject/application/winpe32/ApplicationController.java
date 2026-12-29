@@ -621,6 +621,10 @@ public class ApplicationController implements Initializable {
 	private String SizeDescription_FlagNotes						= "";
 	private String SizeDescription_PaddingNotes						= "";
 
+	//IIDDescription notes
+	private String IIDDescriptionNotes								= "";
+	private String IIDDescription_FlagNotes							= "";
+
 	//Switch notes
 	private String SwitchNotes										= "";
 	private String Switch_FlagNotes									= "";
@@ -16582,6 +16586,108 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
+	private void makeNdr64IIDDescription(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
+
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		byte vb			= 0;
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		int pos2		= 0;
+		int sizeCount	= 0;
+
+
+		if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//IIDDescription
+			name		= "IIDDescription";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0xc;
+			value		= "";
+			analysis	= "";
+			notes		= IIDDescriptionNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord IIDDescription				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> IIDDescriptionItem	= new TreeItem<>(IIDDescription);
+//			IIDDescriptionItem.setExpanded(true);
+			item.getChildren().add(IIDDescriptionItem);
+
+
+			//0x00	NDR64_FORMAT_UINT32	Flag
+			name	= "Flag";
+			rawAddr	+= beforesize;
+			raw		= rawAddr;
+			rva		+= beforesize;
+			offset	+= beforesize;
+			size	= DWORD;
+			value	= "";
+			for(int i=offset+size-1; i>=offset; i--){
+				value	+= String.format("%02X", data[i]).toUpperCase();
+			}
+			v			= getStringToInt(value, false);
+			analysis	= "";
+			notes		= IIDDescription_FlagNotes;
+			beforesize	= size;
+
+			WinPE32TreeTableRecord Flag					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> FlagItem	= new TreeItem<>(Flag);
+//			FlagItem.setExpanded(true);
+			IIDDescriptionItem.getChildren().add(FlagItem);
+
+
+			offset	+= beforesize;
+			vb	= data[offset];
+
+			while(vb>=0x1 && vb<=0x5) {
+				if(vb==0x1) {	//FC_EXPR_CONST32(1)
+					size	= makeNdr64ExprConst32(IIDDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
+				}else if(vb==0x2) {	//FC_EXPR_CONST64(2)
+					size	= makeNdr64ExprConst64(IIDDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
+				}else if(vb==0x3) {	//FC_EXPR_VAR(3)
+					size	= makeNdr64ExprVar(IIDDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					break;
+				}else if(vb==0x4) {	//FC_EXPR_OPER(4)
+					size	= makeNdr64ExprOperator(IIDDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}else if(vb==0x5) {	//FC_EXPR_NOOP(5)
+					size	= makeNdr64ExprNoop(IIDDescriptionItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				}
+
+				offset	+= size;
+				vb	= data[offset];
+			}
+
+			sizeCount	= offset - pos;
+
+			IIDDescription.setSize(String.format("%08X", sizeCount).toUpperCase());
+		}
+	}
+
 	private void makeNdr64Switch(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos) {
 
 		//開始アドレス取得
@@ -18137,6 +18243,9 @@ public class ApplicationController implements Initializable {
 
 		//保存用
 		int pos2		= 0;
+		byte formatCode	= 0;
+		byte code		= 0;
+		byte flags		= 0;
 		int sizeCount	= 0;
 
 
@@ -18173,6 +18282,7 @@ public class ApplicationController implements Initializable {
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
 			vb	= data[offset];
+			formatCode	= vb;
 			analysis	= "";
 			analysis	+= "0x" + String.format("%02X", vb).toUpperCase();
 			analysis	+= " =>" + matchNdr64Type(vb) + "\n";
@@ -18287,8 +18397,19 @@ public class ApplicationController implements Initializable {
 
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
-				//NDR64_FORMAT作成
-				makeNdr64Format(PointeeItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				code	= data[pos2];
+				flags	= data[pos2+1];
+
+				if(formatCode==0x24 && code==0x24) {	//FC64_IP(0x24)
+					if((flags&0x1)!=0) {	//ConstantIID(0x1)
+						size	= makeNdr64ConstantIIDFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos2);
+					}else {
+						size	= makeNdr64IIDFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos2);
+					}
+				}else {
+					//NDR64_FORMAT作成
+					makeNdr64Format(PointeeItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				}
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -18873,7 +18994,7 @@ public class ApplicationController implements Initializable {
 		return numberOfPointers;
 	}
 
-	private int makeNdr64ConstantIidFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
+	private int makeNdr64ConstantIIDFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -18947,7 +19068,6 @@ public class ApplicationController implements Initializable {
 			NDR64_CONSTANT_IID_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 			NDR64_CONSTANT_IID_FORMAT.setName(NDR64_CONSTANT_IID_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
@@ -19000,29 +19120,6 @@ public class ApplicationController implements Initializable {
 			NDR64_CONSTANT_IID_FORMATItem.getChildren().add(ReservedItem);
 
 
-			if((raw+beforesize)%8!=0) {
-				//0x04	?	Padding
-				name	= "Padding";
-				rawAddr	+= beforesize;
-				raw		= rawAddr;
-				rva		+= beforesize;
-				offset	+= beforesize;
-				size	= 8-(raw%8);
-				value	= "";
-				for(int i=offset+size-1; i>=offset; i--){
-					value	+= String.format("%02X", data[i]).toUpperCase();
-				}
-				analysis	= "";
-				notes		= NDR64_CONSTANT_IID_FORMAT_PaddingNotes;
-				beforesize	= size;
-
-				WinPE32TreeTableRecord Padding					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
-				TreeItem<WinPE32TreeTableRecord> PaddingItem	= new TreeItem<>(Padding);
-//				PaddingItem.setExpanded(true);
-				NDR64_CONSTANT_IID_FORMATItem.getChildren().add(PaddingItem);
-			}
-
-
 			//0x08	GUID	Guid
 			name	= "Guid";
 			rawAddr	+= beforesize;
@@ -19035,7 +19132,7 @@ public class ApplicationController implements Initializable {
 				value	+= String.format("%02X", data[i]).toUpperCase();
 			}
 			analysis	= "";
-			analysis	+= getBytesToGuidString(data, offset) + "\n";
+			analysis	+= "GUID=" + getBytesToGuidString(data, offset);
 			notes		= NDR64_CONSTANT_IID_FORMAT_GuidNotes;
 			beforesize	= size;
 
@@ -19044,13 +19141,16 @@ public class ApplicationController implements Initializable {
 //			GuidItem.setExpanded(true);
 			NDR64_CONSTANT_IID_FORMATItem.getChildren().add(GuidItem);
 
+			//Name追加
+			NDR64_CONSTANT_IID_FORMAT.setName(NDR64_CONSTANT_IID_FORMAT.getName() + ", " + analysis);
+
 			sizeCount	= offset + beforesize - pos;
 		}
 
 		return sizeCount;
 	}
 
-	private int makeNdr64IidFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
+	private int makeNdr64IIDFormat(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
 
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
@@ -19124,7 +19224,6 @@ public class ApplicationController implements Initializable {
 			NDR64_IID_FORMATItem.getChildren().add(FormatCodeItem);
 
 			//Name追加
-			item.getValue().setName(item.getValue().getName() + ":" + matchNdr64Type(vb));
 			NDR64_IID_FORMAT.setName(NDR64_IID_FORMAT.getName() + ":" + matchNdr64Type(vb));
 
 
@@ -19227,8 +19326,8 @@ public class ApplicationController implements Initializable {
 
 			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
 			if(pos2>0 && pos2<dataSize) {
-				//NDR64_FORMAT作成
-				makeNdr64Format(IIDDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
+				//IIdDescription作成
+				makeNdr64IIDDescription(IIDDescriptorItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, pos2);
 			}
 
 			sizeCount	= offset + beforesize - pos;
@@ -25157,7 +25256,7 @@ public class ApplicationController implements Initializable {
 			}
 			v			= getStringToInt(value, false);
 			analysis	= "";
-			analysis	+= v + " bytes";
+			analysis	+= v + "+1 =>" + (v+1) + " bytes";
 			notes		= NDR64_TRANSMIT_AS_FORMAT_TransmittedTypeWireAlignmentNotes;
 			beforesize	= size;
 
@@ -25421,7 +25520,7 @@ public class ApplicationController implements Initializable {
 			}
 			v			= getStringToInt(value, false);
 			analysis	= "";
-			analysis	+= v + " bytes";
+			analysis	+= v + "+1 =>" + (v+1) + " bytes";
 			notes		= NDR64_REPRESENT_AS_FORMAT_TransmittedTypeWireAlignmentNotes;
 			beforesize	= size;
 
@@ -25685,7 +25784,7 @@ public class ApplicationController implements Initializable {
 			}
 			v			= getStringToInt(value, false);
 			analysis	= "";
-			analysis	+= v + " bytes";
+			analysis	+= v + "+1 =>" + (v+1) + " bytes";
 			notes		= NDR64_USER_MARSHAL_FORMAT_TransmittedTypeWireAlignmentNotes;
 			beforesize	= size;
 
