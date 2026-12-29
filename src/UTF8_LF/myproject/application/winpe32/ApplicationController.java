@@ -16253,8 +16253,15 @@ public class ApplicationController implements Initializable {
 				size	= makeNdr64UserMarshalFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				offset	+= size;
 			}else if(vb==(byte)(0xa3 & 0xff)) {	//FC64_PIPE(0xa3)
-				size	= makeNdr64PipeFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
-				offset	+= size;
+				flags	= data[pos+1];
+
+				if((flags&0x20)!=0) {	//HasRange(0x20)
+					size	= makeNdr64RangePipeFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					offset	+= size;
+				}else {
+					size	= makeNdr64PipeFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+					offset	+= size;
+				}
 			}else if(vb==(byte)(0xa4 & 0xff)) {	//FC64_RANGE(0xa4)
 				size	= makeNdr64RangeFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				offset	+= size;
@@ -19540,7 +19547,11 @@ public class ApplicationController implements Initializable {
 			vb	= data[offset];
 			v	= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_STRUCTURE_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -19737,7 +19748,11 @@ public class ApplicationController implements Initializable {
 			vb	= data[offset];
 			v	= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_CONF_STRUCTURE_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -19966,7 +19981,11 @@ public class ApplicationController implements Initializable {
 			vb	= data[offset];
 			v	= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_BOGUS_STRUCTURE_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -20258,7 +20277,11 @@ public class ApplicationController implements Initializable {
 			vb	= data[offset];
 			v	= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_CONF_BOGUS_STRUCTURE_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -21053,7 +21076,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_BUFFER_ALIGN_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -21201,7 +21228,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_SIMPLE_REGION_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -21352,7 +21383,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_ENCAPSULATED_UNION_AlignmentNotes;
 			beforesize	= size;
 
@@ -21573,7 +21608,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_NON_ENCAPSULATED_UNION_AlignmentNotes;
 			beforesize	= size;
 
@@ -21818,7 +21857,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_UNION_ARM_SELECTOR_AlignmentNotes;
 			beforesize	= size;
 
@@ -22235,7 +22278,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_FIX_ARRAY_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -22432,7 +22479,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_CONF_ARRAY_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -22661,7 +22712,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_CONF_VAR_ARRAY_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -22922,7 +22977,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_VAR_ARRAY_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -23197,7 +23256,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_BOGUS_ARRAY_HEADER_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -25368,7 +25431,11 @@ public class ApplicationController implements Initializable {
 			}
 			v			= getStringToInt(value, false);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_TRANSMIT_AS_FORMAT_TransmittedTypeWireAlignmentNotes;
 			beforesize	= size;
 
@@ -25632,7 +25699,11 @@ public class ApplicationController implements Initializable {
 			}
 			v			= getStringToInt(value, false);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_REPRESENT_AS_FORMAT_TransmittedTypeWireAlignmentNotes;
 			beforesize	= size;
 
@@ -25896,7 +25967,11 @@ public class ApplicationController implements Initializable {
 			}
 			v			= getStringToInt(value, false);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_USER_MARSHAL_FORMAT_TransmittedTypeWireAlignmentNotes;
 			beforesize	= size;
 
@@ -26138,7 +26213,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_PIPE_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
@@ -26401,7 +26480,11 @@ public class ApplicationController implements Initializable {
 			vb			= data[offset];
 			v			= (byte)(vb & 0xff);
 			analysis	= "";
-			analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			if((v%2)!=0) {
+				analysis	+= v + "+1 =>" + (v+1) + " bytes";
+			}else {
+				analysis	+= v + " bytes";
+			}
 			notes		= NDR64_RANGE_PIPE_FORMAT_AlignmentNotes;
 			beforesize	= size;
 
