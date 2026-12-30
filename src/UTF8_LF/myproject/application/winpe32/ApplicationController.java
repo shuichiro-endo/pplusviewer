@@ -566,6 +566,10 @@ public class ApplicationController implements Initializable {
 	private String NDR64_RUNDOWN_ROUTINESNotes						= "";
 	private String NDR64_RUNDOWN_ROUTINES_RundownRoutinesNotes		= "";
 
+	//NDR64_NOTIFY_ROUTINE_TABLE notes
+	private String NDR64_NOTIFY_ROUTINE_TABLENotes						= "";
+	private String NDR64_NOTIFY_ROUTINE_TABLE_NotifyRoutineTableNotes	= "";
+
 	//MIDL_STUB_DESC notes
 	private String MIDL_STUB_DESCNotes													= "";
 	private String MIDL_STUB_DESC_RpcInterfaceInformationNotes							= "";
@@ -10105,7 +10109,7 @@ public class ApplicationController implements Initializable {
 
 
 			for(int k=0; offset+beforesize+0x8<=dataSize ; k++) {
-				//0x00	void * RundownRoutine
+				//0x00	NDR_RUNDOWN	RundownRoutine
 				name	= "RundownRoutine[" + k + "]";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
@@ -10138,6 +10142,95 @@ public class ApplicationController implements Initializable {
 			sizeCount	= offset - pos;
 
 			NDR64_RUNDOWN_ROUTINES.setSize(String.format("%08X", sizeCount).toUpperCase());
+		}
+
+		return sizeCount;
+	}
+
+	private int makeNdr64NotifyRoutineTable(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, byte[] data, int pos) {
+
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		byte vb			= 0;
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		int pos2		= 0;
+		int sizeCount	= 0;
+
+
+		if(magicNumber.equals("020B")){	//PE32+
+			long imageBaseAddress	= getStringToLong(imageBaseAddrStr, false);
+
+			//NDR64_NOTIFY_ROUTINE_TABLE
+			name		= "NDR64_NOTIFY_ROUTINE_TABLE";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0x8;
+			value		= "";
+			analysis	= "";
+			notes		= NDR64_NOTIFY_ROUTINE_TABLENotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord NDR64_NOTIFY_ROUTINE_TABLE				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> NDR64_NOTIFY_ROUTINE_TABLEItem	= new TreeItem<>(NDR64_NOTIFY_ROUTINE_TABLE);
+//			NDR64_NOTIFY_ROUTINE_TABLEItem.setExpanded(true);
+			item.getChildren().add(NDR64_NOTIFY_ROUTINE_TABLEItem);
+
+
+			for(int k=0; offset+beforesize+0x8<=dataSize ; k++) {
+				//0x00	NDR_NOTIFY_ROUTINE	RundownRoutine
+				name	= "NotifyRoutineTable[" + k + "]";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				size	= ULONGLONG;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				vl			= getStringToLong(value, false);
+				if(vl==0) {
+					break;
+				}
+
+				analysis	= "";
+				analysis	+= "0x" + String.format("%016X", vl).toUpperCase() + "\n";
+				if(vl!=0 && vl-imageBaseAddress>0) {
+					analysis	+= "=>RVA=0x" + String.format("%016X", vl-imageBaseAddress).toUpperCase();
+				}
+				notes		= NDR64_NOTIFY_ROUTINE_TABLE_NotifyRoutineTableNotes;
+				beforesize	= size;
+
+				WinPE32TreeTableRecord NotifyRoutineTable				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> NotifyRoutineTableItem	= new TreeItem<>(NotifyRoutineTable);
+//				NotifyRoutineTableItem.setExpanded(true);
+				NDR64_NOTIFY_ROUTINE_TABLEItem.getChildren().add(NotifyRoutineTableItem);
+			}
+
+			sizeCount	= offset - pos;
+
+			NDR64_NOTIFY_ROUTINE_TABLE.setSize(String.format("%08X", sizeCount).toUpperCase());
 		}
 
 		return sizeCount;
@@ -10643,6 +10736,12 @@ public class ApplicationController implements Initializable {
 			TreeItem<WinPE32TreeTableRecord> NotifyRoutineTableItem	= new TreeItem<>(NotifyRoutineTable);
 //			NotifyRoutineTableItem.setExpanded(true);
 			MIDL_STUB_DESCItem.getChildren().add(NotifyRoutineTableItem);
+
+			pos2	= (int)(vl-imageBaseAddress)-startSectionRVA;
+			if(pos2>0 && pos2+0x8<=dataSize) {
+				//NDR64_NOTIFY_ROUTINE_TABLE作成
+				makeNdr64NotifyRoutineTable(NotifyRoutineTableItem, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, pos2);
+			}
 
 
 			//0x78	ULONGLONG	mFlags
@@ -18324,7 +18423,7 @@ public class ApplicationController implements Initializable {
 			}
 			v	= getStringToInt(value, false);
 			analysis	= "";
-			analysis	+= v;
+			analysis	+= v + " =>NotifyRoutineTable[" + v + "]";
 			notes		= NDR64_BIND_AND_NOTIFY_EXTENSION_NotifyIndexNotes;
 			beforesize	= size;
 
@@ -26035,7 +26134,7 @@ public class ApplicationController implements Initializable {
 
 
 			for(int k=0; offset+beforesize+0x8<=dataSize ; k++) {
-				//0x00	void * UserMarshalRoutine
+				//0x00	USER_MARSHAL_ROUTINE_QUADRUPLE UserMarshalRoutine
 				name	= "UserMarshalRoutine[" + k + "]";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
