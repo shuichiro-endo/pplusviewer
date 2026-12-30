@@ -73,6 +73,19 @@ public class Section {
 		}
 	}
 
+	public boolean addrCheck(int startAddr, int size) {
+
+		//アドレスを数値に変換
+		int endAddr		= startAddr + size;
+
+		//比較
+		if((startAddr>=virtualAddress) && (endAddr<=virtualAddress+virtualSize)){
+			return true;
+		}else {
+			return false;
+		}
+	}
+
 	private int getStringToInt(String str, boolean little) {
 
 		int num 			= 0;

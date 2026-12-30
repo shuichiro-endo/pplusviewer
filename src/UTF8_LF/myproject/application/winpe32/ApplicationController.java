@@ -10105,8 +10105,8 @@ public class ApplicationController implements Initializable {
 
 
 			for(int k=0; offset+beforesize+0x8<=dataSize ; k++) {
-				//0x00	void * RundownRoutines
-				name	= "RundownRoutines[" + k + "]";
+				//0x00	void * RundownRoutine
+				name	= "RundownRoutine[" + k + "]";
 				rawAddr	+= beforesize;
 				raw		= rawAddr;
 				rva		+= beforesize;
@@ -10129,10 +10129,10 @@ public class ApplicationController implements Initializable {
 				notes		= NDR64_RUNDOWN_ROUTINES_RundownRoutinesNotes;
 				beforesize	= size;
 
-				WinPE32TreeTableRecord RundownRoutines					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
-				TreeItem<WinPE32TreeTableRecord> RundownRoutinesItem	= new TreeItem<>(RundownRoutines);
-//				RundownRoutinesItem.setExpanded(true);
-				NDR64_RUNDOWN_ROUTINESItem.getChildren().add(RundownRoutinesItem);
+				WinPE32TreeTableRecord RundownRoutine				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> RundownRoutineItem	= new TreeItem<>(RundownRoutine);
+//				RundownRoutineItem.setExpanded(true);
+				NDR64_RUNDOWN_ROUTINESItem.getChildren().add(RundownRoutineItem);
 			}
 
 			sizeCount	= offset - pos;
@@ -16365,8 +16365,9 @@ public class ApplicationController implements Initializable {
 			}else if(vb==0x70) {	//FC64_BIND_CONTEXT(0x70)
 				size	= makeNdr64ContextHandleFormat(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
 				offset	+= size;
-//			}else if(vb==0x75) {	//FC64_SUPPLEMENT(0x75)
-//
+			}else if(vb==0x75) {	//FC64_SUPPLEMENT(0x75)
+				size	= makeNdr64TypeStrictContextHandle(item, sectionVirtualSize, sectionVirtualAddress, sectionSizeOfRawData, sectionPointerToRawData, data, offset);
+				offset	+= size;
 //			}else if(vb==(byte)(0x83 & 0xff)) {	//FC64_FIXED_OFFSET(0x83)
 //
 //			}else if(vb==(byte)(0x84 & 0xff)) {	//FC64_VARIABLE_OFFSET(0x84)
@@ -17718,7 +17719,7 @@ public class ApplicationController implements Initializable {
 			}
 			v			= (byte)(data[offset] & 0xff);
 			analysis	= "";
-			analysis	+= v + " =>RundownRoutines[" + v + "]";
+			analysis	+= v + " =>RundownRoutine[" + v + "]";
 			notes		= NDR64_CONTEXT_HANDLE_FORMAT_RundownRoutineIndexNotes;
 			beforesize	= size;
 
@@ -18426,7 +18427,6 @@ public class ApplicationController implements Initializable {
 			vb	= data[offset];
 			analysis	= "";
 			analysis	+= "0x" + String.format("%02X", vb).toUpperCase();
-			analysis	+= " =>" + matchNdr64Type(vb) + "\n";
 			notes		= NDR64_SYSTEM_HANDLE_FORMAT_HandleTypeNotes;
 			beforesize	= size;
 
@@ -27134,6 +27134,7 @@ public class ApplicationController implements Initializable {
 			}
 			v			= getStringToInt(value, false);
 			analysis	= "";
+			analysis	+= v;
 			notes		= NDR64_TYPE_STRICT_CONTEXT_HANDLE_CtxtIDNotes;
 			beforesize	= size;
 
