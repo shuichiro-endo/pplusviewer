@@ -321,6 +321,9 @@ public class ApplicationController implements Initializable {
 	//フォントサイズ
 	private double fontSize	= 12;
 
+	//search rpc callback ndr用
+	int IAT_NdrClientCall2_RVA	= 0;
+
 	//search rpc callback ndr64用
 	int IAT_NdrClientCall3_RVA	= 0;
 
@@ -498,6 +501,250 @@ public class ApplicationController implements Initializable {
 
 	//SECTION_DATA notes
 	private String SECTION_DATANotes								= "";
+
+	//REMAINING_DATA notes
+	private String REMAINING_DATANotes								= "";
+
+	//IMAGE_EXPORT_DIRECTORY notes
+	private String IMAGE_EXPORT_DIRECTORYNotes						= "";
+	private String IMAGE_EXPORT_DIRECTORYCharacteristicsNotes		= "";
+	private String IMAGE_EXPORT_DIRECTORYTimeDateStampNotes			= "";
+	private String IMAGE_EXPORT_DIRECTORYMajorVersionNotes			= "";
+	private String IMAGE_EXPORT_DIRECTORYMinorVersionNotes			= "";
+	private String IMAGE_EXPORT_DIRECTORYNameNotes					= "";
+	private String IMAGE_EXPORT_DIRECTORYBaseNotes					= "";
+	private String IMAGE_EXPORT_DIRECTORYNumberOfFunctionsNotes		= "";
+	private String IMAGE_EXPORT_DIRECTORYNumberOfNamesNotes			= "";
+	private String IMAGE_EXPORT_DIRECTORYAddressOfFunctionsNotes	= "";
+	private String IMAGE_EXPORT_DIRECTORYAddressOfNamesNotes		= "";
+	private String IMAGE_EXPORT_DIRECTORYAddressOfNameOrdinalsNotes	= "";
+
+	//EXPORT_ADDRESS_TABLE notes
+	private String EXPORT_ADDRESS_TABLENotes						= "";
+	private String EXPORT_ADDRESS_TABLEAddressOfFunctionNotes		= "";
+
+	//EXPORT_NAME_POINTER_TABLE notes
+	private String EXPORT_NAME_POINTER_TABLENotes					= "";
+	private String EXPORT_NAME_POINTER_TABLEAddressOfNamesNotes		= "";
+
+	//EXPORT_ORDINAL_TABLE notes
+	private String EXPORT_ORDINAL_TABLENotes						= "";
+	private String EXPORT_ORDINAL_TABLEOrdinalsNotes				= "";
+
+	//EXPORT_SYMBOL	notes
+	private String EXPORT_ADDRESS_TABLEExportSymbolRVANotes		= "";
+	private String EXPORT_ADDRESS_TABLEOrdinalNotes				= "";
+	private String EXPORT_ADDRESS_TABLEExportSymbolNameNotes	= "";
+	private String EXPORT_ADDRESS_TABLEForwardedToNotes			= "";
+
+	//IMAGE_IMPORT_DESCRIPTOR notes
+	private String IMAGE_IMPORT_DESCRIPTORNotes	= "";
+	private String IMAGE_IMPORT_DESCRIPTOROriginalFirstThunkNotes	= "";
+	private String IMAGE_IMPORT_DESCRIPTORTimeDateStampNotes		= "";
+	private String IMAGE_IMPORT_DESCRIPTORForwarderChainNotes		= "";
+	private String IMAGE_IMPORT_DESCRIPTORNameNotes					= "";
+	private String IMAGE_IMPORT_DESCRIPTORFirstThunkNotes			= "";
+	private String IMPORTDllNameNotes								= "";
+
+	//IMPORT_NAME_TABLE notes
+	private String IMPORT_NAME_TABLENotes							= "";
+	private String IMPORT_NAME_TABLEOrdinalNotes					= "";
+	private String IMPORT_NAME_TABLEAddressOfDataNotes				= "";
+
+	//IMAGE_IMPORT_BY_NAME notes
+	private String IMAGE_IMPORT_BY_NAMENotes						= "";
+	private String IMAGE_IMPORT_BY_NAMEHintNotes					= "";
+	private String IMAGE_IMPORT_BY_NAMENAMENotes					= "";
+
+	//IMPORT_ADDRESS_TABLE notes
+	private String IMPORT_ADDRESS_TABLENotes						= "";
+	private String IMPORT_ADDRESS_TABLEOrdinalNotes					= "";
+	private String IMPORT_ADDRESS_TABLEAddressOfDataNotes			= "";
+
+	//IMAGE_RESOURCE_DIRECTORY notes
+	private String IMAGE_RESOURCE_DIRECTORYNotes					= "";
+	private String IMAGE_RESOURCE_DIRECTORYCharacteristicsNotes		= "";
+	private String IMAGE_RESOURCE_DIRECTORYTimeDateStampNotes		= "";
+	private String IMAGE_RESOURCE_DIRECTORYMajorVersionNotes		= "";
+	private String IMAGE_RESOURCE_DIRECTORYMinorVersionNotes		= "";
+	private String IMAGE_RESOURCE_DIRECTORYNumberOfNameEntriesNotes	= "";
+	private String IMAGE_RESOURCE_DIRECTORYNumberOfIdEntriesNotes	= "";
+
+	//RESOURCE_DIRECTORY_ENTRY notes
+	private String RESOURCE_DIRECTORY_ENTRYNotes					= "";
+	private String RESOURCE_DIRECTORY_ENTRYNameOffsetNotes			= "";
+	private String RESOURCE_DIRECTORY_ENTRYIDNotes					= "";
+	private String RESOURCE_DIRECTORY_ENTRYDataEntryOffsetNotes		= "";
+	private String RESOURCE_DIRECTORY_ENTRYSubdirectoryOffsetNotes	= "";
+
+	//RESOURCE_DIRECTRY_STRING notes
+	private String RESOURCE_DIRECTRY_STRINGNotes					= "";
+	private String RESOURCE_DIRECTRY_STRINGLengthNotes				= "";
+	private String RESOURCE_DIRECTRY_STRINGUnicodeStringNotes		= "";
+
+	//RESOURCE_DATA_ENTRY notes
+	private String RESOURCE_DATA_ENTRYNotes							= "";
+	private String RESOURCE_DATA_ENTRYDataRVANotes					= "";
+	private String RESOURCE_DATA_ENTRYSizeNotes						= "";
+	private String RESOURCE_DATA_ENTRYCodePageNotes					= "";
+	private String RESOURCE_DATA_ENTRYReservedNotes					= "";
+	private String RESOURCE_DATANotes								= "";
+
+	//FUNCTION_TABLE_ENTRY notes
+	private String FUNCTION_TABLE_ENTRY_MIPS32Notes					= "";
+	private String FUNCTION_TABLE_ENTRY_MIPS32BeginAddressNotes		= "";
+	private String FUNCTION_TABLE_ENTRY_MIPS32EndAddressNotes		= "";
+	private String FUNCTION_TABLE_ENTRY_MIPS32ExceptionHandlerNotes	= "";
+	private String FUNCTION_TABLE_ENTRY_MIPS32HandlerDataNotes		= "";
+	private String FUNCTION_TABLE_ENTRY_MIPS32PrologEndAddressNotes	= "";
+	private String FUNCTION_TABLE_ENTRY_CENotes						= "";
+	private String FUNCTION_TABLE_ENTRY_CEBeginAddressNotes			= "";
+	private String FUNCTION_TABLE_ENTRY_CEPrologLengthNotes			= "";
+	private String FUNCTION_TABLE_ENTRY_CEFunctionLengthNotes		= "";
+	private String FUNCTION_TABLE_ENTRY_CEbitFlagNotes				= "";
+	private String FUNCTION_TABLE_ENTRY_CEExceptionFlagNotes		= "";
+	private String FUNCTION_TABLE_ENTRY_x64Notes					= "";
+	private String FUNCTION_TABLE_ENTRY_x64BeginAddressNotes		= "";
+	private String FUNCTION_TABLE_ENTRY_x64EndAddressNotes			= "";
+	private String FUNCTION_TABLE_ENTRY_x64UnwindInformationNotes	= "";
+	private String FUNCTION_TABLE_ENTRY_ARMV7Notes					= "";
+	private String FUNCTION_TABLE_ENTRY_ARMV7BeginAddressNotes		= "";
+	private String FUNCTION_TABLE_ENTRY_ARMV7UnwindInformationNotes	= "";
+
+	//UNWIND_INFO
+	private String UNWIND_INFONotes									= "";
+	private String UNWIND_INFOVersionNotes							= "";
+	private String UNWIND_INFOFlagsNotes							= "";
+	private String UNWIND_INFOSizeOfPrologNotes						= "";
+	private String UNWIND_INFOCountOfUnwindCodesNotes				= "";
+	private String UNWIND_INFOFrameRegisterNotes					= "";
+	private String UNWIND_INFOFrameRegisterOffsetScaledNotes		= "";
+
+	//UNWIND_CODE
+	private String UNWIND_CODENotes									= "";
+	private String UNWIND_CODEOffsetInPrologNotes					= "";
+	private String UNWIND_CODEUnwindOperationCodeNotes				= "";
+	private String UNWIND_CODEOperationInfoNotes					= "";
+	private String UNWIND_CODESlot1Notes							= "";
+	private String UNWIND_CODESlot2Notes							= "";
+	private String UNWIND_CODESlot1_2Notes							= "";
+
+	//Exception_Handler
+	private String Exception_HandlerNotes								= "";
+	private String Exception_HandlerAddressOfExceptionHandlerNotes		= "";
+	private String Exception_HandlerLanguageSpecificHandlerDataNotes	= "";
+
+	//Chained_Unwind_Info
+	private String Chained_Unwind_InfoNotes							= "";
+	private String Chained_Unwind_InfoFunctionStartAddressNotes		= "";
+	private String Chained_Unwind_InfoFunctionEndAddressNotes		= "";
+	private String Chained_Unwind_InfoUnwindInfoAddressNotes		= "";
+
+
+	//ATTRIBUTE_CERTIFICATE_ENTRY notes
+	private String ATTRIBUTE_CERTIFICATE_ENTRYNotes					= "";
+	private String ATTRIBUTE_CERTIFICATE_ENTRYdwLengthNotes			= "";
+	private String ATTRIBUTE_CERTIFICATE_ENTRYwRevisionNotes		= "";
+	private String ATTRIBUTE_CERTIFICATE_ENTRYwCertificateTypeNotes	= "";
+	private String ATTRIBUTE_CERTIFICATE_ENTRYbCertificateNotes		= "";
+
+	//IMAGE_BASE_RELOCATION notes
+	private String IMAGE_BASE_RELOCATIONNotes						= "";
+
+	//BASE_RELOCATION_BLOCK notes
+	private String BASE_RELOCATION_BLOCKNotes						= "";
+	private String BASE_RELOCATION_BLOCKVirtualAddressNotes			= "";
+	private String BASE_RELOCATION_BLOCKSizeOfBlockNotes			= "";
+	private String BASE_RELOCATION_BLOCKTypeOffsetNotes				= "";
+
+	//DEBUG_DIRECTRY_ENTRY notes
+	private String IMAGE_DEBUG_DIRECTRYNotes						= "";
+	private String DEBUG_DIRECTRY_ENTRYCharacteristicsNotes			= "";
+	private String DEBUG_DIRECTRY_ENTRYTimeDateStampNotes			= "";
+	private String DEBUG_DIRECTRY_ENTRYMajorVersionNotes			= "";
+	private String DEBUG_DIRECTRY_ENTRYMinorVersionNotes			= "";
+	private String DEBUG_DIRECTRY_ENTRYTypeNotes					= "";
+	private String DEBUG_DIRECTRY_ENTRYSizeOfDataNotes				= "";
+	private String DEBUG_DIRECTRY_ENTRYAddressOfRawDataNotes		= "";
+	private String DEBUG_DIRECTRY_ENTRYPointerToRawDataNotes		= "";
+
+	//DEBUG_DATA notes
+	private String DEBUG_DATANotes									= "";
+
+	//IMAGE_TLS_DIRECTORY notes
+	private String IMAGE_TLS_DIRECTORYNotes							= "";
+	private String IMAGE_TLS_DIRECTORYStartAddressOfRawDataNotes	= "";
+	private String IMAGE_TLS_DIRECTORYEndAddressOfRawDataNotes		= "";
+	private String IMAGE_TLS_DIRECTORYAddressOfIndexNotes			= "";
+	private String IMAGE_TLS_DIRECTORYAddressOfCallBacksNotes		= "";
+	private String IMAGE_TLS_DIRECTORYSizeOfZeroFillNotes			= "";
+	private String IMAGE_TLS_DIRECTORYCharacteristicsNotes			= "";
+
+	//IMAGE_LOAD_CONFIG_DIRECTORY notes
+	private String IMAGE_LOAD_CONFIG_DIRECTORYNotes									= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYCharacteristicsNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYTimeDateStampNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYMajorVersionNotes						= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYMinorVersionNotes						= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGlobalFlagsClearNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGlobalFlagsSetNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYCriticalSectionDefaultTimeoutNotes	= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYDecommitFreeBloackThresholdNotes		= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYDecommitTotalFreeThresholdNotes		= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYLockPrefixTableNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYMaximumAllocationSizeNotes			= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYVirtualMemoryThresholdNotes			= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYProcessHeapFlagsNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYProcessAffinityMaskNotes				= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYCSDVersionNotes						= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYReserved1Notes						= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYEditListNotes							= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYSecurityCookieNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYSEHandlerTableNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYSEHandlerCountNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFCheckFunctionPointerNotes		= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFDispatchFunctionPointerNotes	= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFFunctionTableNotes				= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFFunctionCountNotes				= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardFlagsNotes						= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYCodeIntegrityNotes					= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardAddressTakenIatEntryTableNotes	= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardAddressTakenIatEntryCountNotes	= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardLongJumpTargetTableNotes			= "";
+	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardLongJumpTargetCountNotes			= "";
+
+	//IMAGE_DELAY_IMPORT_DESCRIPTOR notes
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORNotes				= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORgrAttrsNotes		= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORszNameNotes			= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORphmodNotes			= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORpIATNotes			= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORpINTNotes			= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORpBoundIATNotes		= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORpUnloadIATNotes		= "";
+	private String IMAGE_DELAY_IMPORT_DESCRIPTORdwTimeStampNotes	= "";
+
+	//DELAY_IMPORT notes
+	private String DELAY_IMPORTDllNameNotes							= "";
+
+	//DELAY_IMPORT_ADDRESS_TABLE notes
+	private String DELAY_IMPORT_ADDRESS_TABLENotes					= "";
+	private String DELAY_IMPORT_ADDRESS_TABLEFunctionNotes			= "";
+
+	//DELAY_IMPORT_NAME_TABLE notes
+	private String DELAY_IMPORT_NAME_TABLENotes						= "";
+	private String DELAY_IMPORT_NAME_TABLEOrdinalNotes				= "";
+	private String DELAY_IMPORT_NAME_TABLEAddressOfDataNotes		= "";
+
+	//DELAY_BOUND_IMPORT_ADDRESS_TABLE notes
+	private String DELAY_BOUND_IMPORT_ADDRESS_TABLENotes				= "";
+	private String DELAY_BOUND_IMPORT_ADDRESS_TABLEOrdinalNotes			= "";
+	private String DELAY_BOUND_IMPORT_ADDRESS_TABLEAddressOfDataNotes	= "";
+
+	//DELAY_UNLOAD_IMPORT_ADDRESS_TABLE notes
+	private String DELAY_UNLOAD_IMPORT_ADDRESS_TABLENotes				= "";
+	private String DELAY_UNLOAD_IMPORT_ADDRESS_TABLEOrdinalNotes		= "";
+	private String DELAY_UNLOAD_IMPORT_ADDRESS_TABLEAddressOfDataNotes	= "";
 
 	//RPC_CLIENT_INTERFACE notes
 	private String RPC_CLIENT_INTERFACENotes							= "";
@@ -1115,249 +1362,14 @@ public class ApplicationController implements Initializable {
 	private String MIDL_INTERFACE_METHOD_PROPERTIES_PaddingNotes			= "";
 	private String MIDL_INTERFACE_METHOD_PROPERTIES_MethodPropertiesNotes	= "";
 
-	//REMAINING_DATA notes
-	private String REMAINING_DATANotes								= "";
+	//SEARCH_CALLBACK_NDR notes
+	private String SEARCH_CALLBACK_NDRNotes								= "";
+	private String SEARCH_CALLBACK_NDR_MidlStubDescAddressNotes			= "";
+	private String SEARCH_CALLBACK_NDR_MidlProcFormatStringAddressNotes	= "";
 
-	//IMAGE_EXPORT_DIRECTORY notes
-	private String IMAGE_EXPORT_DIRECTORYNotes						= "";
-	private String IMAGE_EXPORT_DIRECTORYCharacteristicsNotes		= "";
-	private String IMAGE_EXPORT_DIRECTORYTimeDateStampNotes			= "";
-	private String IMAGE_EXPORT_DIRECTORYMajorVersionNotes			= "";
-	private String IMAGE_EXPORT_DIRECTORYMinorVersionNotes			= "";
-	private String IMAGE_EXPORT_DIRECTORYNameNotes					= "";
-	private String IMAGE_EXPORT_DIRECTORYBaseNotes					= "";
-	private String IMAGE_EXPORT_DIRECTORYNumberOfFunctionsNotes		= "";
-	private String IMAGE_EXPORT_DIRECTORYNumberOfNamesNotes			= "";
-	private String IMAGE_EXPORT_DIRECTORYAddressOfFunctionsNotes	= "";
-	private String IMAGE_EXPORT_DIRECTORYAddressOfNamesNotes		= "";
-	private String IMAGE_EXPORT_DIRECTORYAddressOfNameOrdinalsNotes	= "";
-
-	//EXPORT_ADDRESS_TABLE notes
-	private String EXPORT_ADDRESS_TABLENotes						= "";
-	private String EXPORT_ADDRESS_TABLEAddressOfFunctionNotes		= "";
-
-	//EXPORT_NAME_POINTER_TABLE notes
-	private String EXPORT_NAME_POINTER_TABLENotes					= "";
-	private String EXPORT_NAME_POINTER_TABLEAddressOfNamesNotes		= "";
-
-	//EXPORT_ORDINAL_TABLE notes
-	private String EXPORT_ORDINAL_TABLENotes						= "";
-	private String EXPORT_ORDINAL_TABLEOrdinalsNotes				= "";
-
-	//EXPORT_SYMBOL	notes
-	private String EXPORT_ADDRESS_TABLEExportSymbolRVANotes		= "";
-	private String EXPORT_ADDRESS_TABLEOrdinalNotes				= "";
-	private String EXPORT_ADDRESS_TABLEExportSymbolNameNotes	= "";
-	private String EXPORT_ADDRESS_TABLEForwardedToNotes			= "";
-
-	//IMAGE_IMPORT_DESCRIPTOR notes
-	private String IMAGE_IMPORT_DESCRIPTORNotes	= "";
-	private String IMAGE_IMPORT_DESCRIPTOROriginalFirstThunkNotes	= "";
-	private String IMAGE_IMPORT_DESCRIPTORTimeDateStampNotes		= "";
-	private String IMAGE_IMPORT_DESCRIPTORForwarderChainNotes		= "";
-	private String IMAGE_IMPORT_DESCRIPTORNameNotes					= "";
-	private String IMAGE_IMPORT_DESCRIPTORFirstThunkNotes			= "";
-	private String IMPORTDllNameNotes								= "";
-
-	//IMPORT_NAME_TABLE notes
-	private String IMPORT_NAME_TABLENotes							= "";
-	private String IMPORT_NAME_TABLEOrdinalNotes					= "";
-	private String IMPORT_NAME_TABLEAddressOfDataNotes				= "";
-
-	//IMAGE_IMPORT_BY_NAME notes
-	private String IMAGE_IMPORT_BY_NAMENotes						= "";
-	private String IMAGE_IMPORT_BY_NAMEHintNotes					= "";
-	private String IMAGE_IMPORT_BY_NAMENAMENotes					= "";
-
-	//IMPORT_ADDRESS_TABLE notes
-	private String IMPORT_ADDRESS_TABLENotes						= "";
-	private String IMPORT_ADDRESS_TABLEOrdinalNotes					= "";
-	private String IMPORT_ADDRESS_TABLEAddressOfDataNotes			= "";
-
-	//IMAGE_RESOURCE_DIRECTORY notes
-	private String IMAGE_RESOURCE_DIRECTORYNotes					= "";
-	private String IMAGE_RESOURCE_DIRECTORYCharacteristicsNotes		= "";
-	private String IMAGE_RESOURCE_DIRECTORYTimeDateStampNotes		= "";
-	private String IMAGE_RESOURCE_DIRECTORYMajorVersionNotes		= "";
-	private String IMAGE_RESOURCE_DIRECTORYMinorVersionNotes		= "";
-	private String IMAGE_RESOURCE_DIRECTORYNumberOfNameEntriesNotes	= "";
-	private String IMAGE_RESOURCE_DIRECTORYNumberOfIdEntriesNotes	= "";
-
-	//RESOURCE_DIRECTORY_ENTRY notes
-	private String RESOURCE_DIRECTORY_ENTRYNotes					= "";
-	private String RESOURCE_DIRECTORY_ENTRYNameOffsetNotes			= "";
-	private String RESOURCE_DIRECTORY_ENTRYIDNotes					= "";
-	private String RESOURCE_DIRECTORY_ENTRYDataEntryOffsetNotes		= "";
-	private String RESOURCE_DIRECTORY_ENTRYSubdirectoryOffsetNotes	= "";
-
-	//RESOURCE_DIRECTRY_STRING notes
-	private String RESOURCE_DIRECTRY_STRINGNotes					= "";
-	private String RESOURCE_DIRECTRY_STRINGLengthNotes				= "";
-	private String RESOURCE_DIRECTRY_STRINGUnicodeStringNotes		= "";
-
-	//RESOURCE_DATA_ENTRY notes
-	private String RESOURCE_DATA_ENTRYNotes							= "";
-	private String RESOURCE_DATA_ENTRYDataRVANotes					= "";
-	private String RESOURCE_DATA_ENTRYSizeNotes						= "";
-	private String RESOURCE_DATA_ENTRYCodePageNotes					= "";
-	private String RESOURCE_DATA_ENTRYReservedNotes					= "";
-	private String RESOURCE_DATANotes								= "";
-
-	//FUNCTION_TABLE_ENTRY notes
-	private String FUNCTION_TABLE_ENTRY_MIPS32Notes					= "";
-	private String FUNCTION_TABLE_ENTRY_MIPS32BeginAddressNotes		= "";
-	private String FUNCTION_TABLE_ENTRY_MIPS32EndAddressNotes		= "";
-	private String FUNCTION_TABLE_ENTRY_MIPS32ExceptionHandlerNotes	= "";
-	private String FUNCTION_TABLE_ENTRY_MIPS32HandlerDataNotes		= "";
-	private String FUNCTION_TABLE_ENTRY_MIPS32PrologEndAddressNotes	= "";
-	private String FUNCTION_TABLE_ENTRY_CENotes						= "";
-	private String FUNCTION_TABLE_ENTRY_CEBeginAddressNotes			= "";
-	private String FUNCTION_TABLE_ENTRY_CEPrologLengthNotes			= "";
-	private String FUNCTION_TABLE_ENTRY_CEFunctionLengthNotes		= "";
-	private String FUNCTION_TABLE_ENTRY_CEbitFlagNotes				= "";
-	private String FUNCTION_TABLE_ENTRY_CEExceptionFlagNotes		= "";
-	private String FUNCTION_TABLE_ENTRY_x64Notes					= "";
-	private String FUNCTION_TABLE_ENTRY_x64BeginAddressNotes		= "";
-	private String FUNCTION_TABLE_ENTRY_x64EndAddressNotes			= "";
-	private String FUNCTION_TABLE_ENTRY_x64UnwindInformationNotes	= "";
-	private String FUNCTION_TABLE_ENTRY_ARMV7Notes					= "";
-	private String FUNCTION_TABLE_ENTRY_ARMV7BeginAddressNotes		= "";
-	private String FUNCTION_TABLE_ENTRY_ARMV7UnwindInformationNotes	= "";
-
-	//UNWIND_INFO
-	private String UNWIND_INFONotes									= "";
-	private String UNWIND_INFOVersionNotes							= "";
-	private String UNWIND_INFOFlagsNotes							= "";
-	private String UNWIND_INFOSizeOfPrologNotes						= "";
-	private String UNWIND_INFOCountOfUnwindCodesNotes				= "";
-	private String UNWIND_INFOFrameRegisterNotes					= "";
-	private String UNWIND_INFOFrameRegisterOffsetScaledNotes		= "";
-
-	//UNWIND_CODE
-	private String UNWIND_CODENotes									= "";
-	private String UNWIND_CODEOffsetInPrologNotes					= "";
-	private String UNWIND_CODEUnwindOperationCodeNotes				= "";
-	private String UNWIND_CODEOperationInfoNotes					= "";
-	private String UNWIND_CODESlot1Notes							= "";
-	private String UNWIND_CODESlot2Notes							= "";
-	private String UNWIND_CODESlot1_2Notes							= "";
-
-	//Exception_Handler
-	private String Exception_HandlerNotes								= "";
-	private String Exception_HandlerAddressOfExceptionHandlerNotes		= "";
-	private String Exception_HandlerLanguageSpecificHandlerDataNotes	= "";
-
-	//Chained_Unwind_Info
-	private String Chained_Unwind_InfoNotes							= "";
-	private String Chained_Unwind_InfoFunctionStartAddressNotes		= "";
-	private String Chained_Unwind_InfoFunctionEndAddressNotes		= "";
-	private String Chained_Unwind_InfoUnwindInfoAddressNotes		= "";
-
-
-	//ATTRIBUTE_CERTIFICATE_ENTRY notes
-	private String ATTRIBUTE_CERTIFICATE_ENTRYNotes					= "";
-	private String ATTRIBUTE_CERTIFICATE_ENTRYdwLengthNotes			= "";
-	private String ATTRIBUTE_CERTIFICATE_ENTRYwRevisionNotes		= "";
-	private String ATTRIBUTE_CERTIFICATE_ENTRYwCertificateTypeNotes	= "";
-	private String ATTRIBUTE_CERTIFICATE_ENTRYbCertificateNotes		= "";
-
-	//IMAGE_BASE_RELOCATION notes
-	private String IMAGE_BASE_RELOCATIONNotes						= "";
-
-	//BASE_RELOCATION_BLOCK notes
-	private String BASE_RELOCATION_BLOCKNotes						= "";
-	private String BASE_RELOCATION_BLOCKVirtualAddressNotes			= "";
-	private String BASE_RELOCATION_BLOCKSizeOfBlockNotes			= "";
-	private String BASE_RELOCATION_BLOCKTypeOffsetNotes				= "";
-
-	//DEBUG_DIRECTRY_ENTRY notes
-	private String IMAGE_DEBUG_DIRECTRYNotes						= "";
-	private String DEBUG_DIRECTRY_ENTRYCharacteristicsNotes			= "";
-	private String DEBUG_DIRECTRY_ENTRYTimeDateStampNotes			= "";
-	private String DEBUG_DIRECTRY_ENTRYMajorVersionNotes			= "";
-	private String DEBUG_DIRECTRY_ENTRYMinorVersionNotes			= "";
-	private String DEBUG_DIRECTRY_ENTRYTypeNotes					= "";
-	private String DEBUG_DIRECTRY_ENTRYSizeOfDataNotes				= "";
-	private String DEBUG_DIRECTRY_ENTRYAddressOfRawDataNotes		= "";
-	private String DEBUG_DIRECTRY_ENTRYPointerToRawDataNotes		= "";
-
-	//DEBUG_DATA notes
-	private String DEBUG_DATANotes									= "";
-
-	//IMAGE_TLS_DIRECTORY notes
-	private String IMAGE_TLS_DIRECTORYNotes							= "";
-	private String IMAGE_TLS_DIRECTORYStartAddressOfRawDataNotes	= "";
-	private String IMAGE_TLS_DIRECTORYEndAddressOfRawDataNotes		= "";
-	private String IMAGE_TLS_DIRECTORYAddressOfIndexNotes			= "";
-	private String IMAGE_TLS_DIRECTORYAddressOfCallBacksNotes		= "";
-	private String IMAGE_TLS_DIRECTORYSizeOfZeroFillNotes			= "";
-	private String IMAGE_TLS_DIRECTORYCharacteristicsNotes			= "";
-
-	//IMAGE_LOAD_CONFIG_DIRECTORY notes
-	private String IMAGE_LOAD_CONFIG_DIRECTORYNotes									= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYCharacteristicsNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYTimeDateStampNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYMajorVersionNotes						= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYMinorVersionNotes						= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGlobalFlagsClearNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGlobalFlagsSetNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYCriticalSectionDefaultTimeoutNotes	= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYDecommitFreeBloackThresholdNotes		= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYDecommitTotalFreeThresholdNotes		= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYLockPrefixTableNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYMaximumAllocationSizeNotes			= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYVirtualMemoryThresholdNotes			= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYProcessHeapFlagsNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYProcessAffinityMaskNotes				= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYCSDVersionNotes						= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYReserved1Notes						= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYEditListNotes							= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYSecurityCookieNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYSEHandlerTableNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYSEHandlerCountNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFCheckFunctionPointerNotes		= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFDispatchFunctionPointerNotes	= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFFunctionTableNotes				= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardCFFunctionCountNotes				= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardFlagsNotes						= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYCodeIntegrityNotes					= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardAddressTakenIatEntryTableNotes	= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardAddressTakenIatEntryCountNotes	= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardLongJumpTargetTableNotes			= "";
-	private String IMAGE_LOAD_CONFIG_DIRECTORYGuardLongJumpTargetCountNotes			= "";
-
-	//IMAGE_DELAY_IMPORT_DESCRIPTOR notes
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORNotes				= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORgrAttrsNotes		= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORszNameNotes			= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORphmodNotes			= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORpIATNotes			= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORpINTNotes			= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORpBoundIATNotes		= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORpUnloadIATNotes		= "";
-	private String IMAGE_DELAY_IMPORT_DESCRIPTORdwTimeStampNotes	= "";
-
-	//DELAY_IMPORT notes
-	private String DELAY_IMPORTDllNameNotes							= "";
-
-	//DELAY_IMPORT_ADDRESS_TABLE notes
-	private String DELAY_IMPORT_ADDRESS_TABLENotes					= "";
-	private String DELAY_IMPORT_ADDRESS_TABLEFunctionNotes			= "";
-
-	//DELAY_IMPORT_NAME_TABLE notes
-	private String DELAY_IMPORT_NAME_TABLENotes						= "";
-	private String DELAY_IMPORT_NAME_TABLEOrdinalNotes				= "";
-	private String DELAY_IMPORT_NAME_TABLEAddressOfDataNotes		= "";
-
-	//DELAY_BOUND_IMPORT_ADDRESS_TABLE notes
-	private String DELAY_BOUND_IMPORT_ADDRESS_TABLENotes				= "";
-	private String DELAY_BOUND_IMPORT_ADDRESS_TABLEOrdinalNotes			= "";
-	private String DELAY_BOUND_IMPORT_ADDRESS_TABLEAddressOfDataNotes	= "";
-
-	//DELAY_UNLOAD_IMPORT_ADDRESS_TABLE notes
-	private String DELAY_UNLOAD_IMPORT_ADDRESS_TABLENotes				= "";
-	private String DELAY_UNLOAD_IMPORT_ADDRESS_TABLEOrdinalNotes		= "";
-	private String DELAY_UNLOAD_IMPORT_ADDRESS_TABLEAddressOfDataNotes	= "";
+	//SEARCH_CALLBACK_NDR notes
+	private String SEARCH_CALLBACK_NDR64Notes								= "";
+	private String SEARCH_CALLBACK_NDR64_MidlStublessProxyInfoAddressNotes	= "";
 
 
 	//サイズ定数
@@ -4115,6 +4127,9 @@ public class ApplicationController implements Initializable {
 		matches	= null;
 		matchesIndex	= 0;
 
+		//search rpc callback ndr用
+		IAT_NdrClientCall2_RVA	= 0;
+
 		//search rpc callback ndr64用
 		IAT_NdrClientCall3_RVA	= 0;
 
@@ -4298,6 +4313,9 @@ public class ApplicationController implements Initializable {
 			 */
 			//RPC_CLIENT_INTERFACE, RPC_SERVER_INTERFACE
 			makeRpcClientInterfaceAndRpcServerInterface();
+
+			//search rpc callback (NDR)
+			searchRpcCallbackNdr();
 
 			//search rpc callback (NDR64)
 			searchRpcCallbackNdr64();
@@ -9964,6 +9982,10 @@ public class ApplicationController implements Initializable {
 
 					if(raw_v<maxAddress){
 						makeImageImportByName(recordItem, IMPORT_ADDRESS_TABLE, value.substring(8, 16), strTmp);
+
+						if(IMPORT_ADDRESS_TABLE.getName().endsWith(":NdrClientCall2" + '\u0000')) {
+							IAT_NdrClientCall2_RVA	= rva;
+						}
 
 						if(IMPORT_ADDRESS_TABLE.getName().endsWith(":NdrClientCall3" + '\u0000')) {
 							IAT_NdrClientCall3_RVA	= rva;
@@ -36460,8 +36482,253 @@ public class ApplicationController implements Initializable {
 		return true;
 	}
 
+	private void searchRpcCallbackNdr() {	// an experimental feature
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//セクション
+		Section section				= null;
+		String sectionName			= "";
+		String strVirtualAddress	= "";
+		String strVirtualSize		= "";
+		String strRawAddress		= "";
+		String strRawSize			= "";
+		int virtualAddress			= 0;
+		int virtualSize				= 0;
+		int rawAddress				= 0;
+		int rawSize					= 0;
+		int characteristics 		= 0;
+		TreeItem<WinPE32TreeTableRecord> sectionDataItem	= null;
+
+		//保存用
+		ArrayList<Integer> midlStubDescAddrList	= new ArrayList<>();
+		ArrayList<Integer> midlProcFormatStringAddrList	= new ArrayList<>();
+
+
+		for(int k=0; k<sectionList.size(); k++) {
+			section	= sectionList.get(k);
+
+			sectionName			= section.getName();
+			strVirtualAddress	= section.getStrVirtualAddress();
+			strVirtualSize		= section.getStrVirtualSize();
+			strRawAddress		= section.getStrRawAddress();
+			strRawSize			= section.getStrRawSize();
+			virtualAddress		= section.getVirtualAddress();
+			virtualSize			= section.getVirtualSize();
+			rawAddress			= section.getRawAddress();
+			rawSize				= section.getRawSize();
+			characteristics 	= section.getCharacteristics();
+			sectionDataItem		= section.getSectionDataItem();
+
+			sectionName = sectionName.replaceAll("\\x00", "");
+
+			if((characteristics&0x20000000)>0 && sectionName.equals(".text")) {	// IMAGE_SCN_MEM_EXECUTE(0x20000000) and .text
+				//データ取得
+				byte[] data	= getBintableBytes(rawAddress, rawSize);
+
+				if(magicNumber.equals("020B")){	//PE32+
+
+					if(IAT_NdrClientCall2_RVA==0) {
+						return;
+					}
+
+					ArrayList<Integer> addrList1	= new ArrayList<>();
+					ArrayList<Integer> addrList2	= new ArrayList<>();
+
+					//jmp qword ptr [rip + 0xXXXXXXXX]
+					for(int i=0; i<rawSize && (i+6)<=rawSize; i++) {
+						int addr1		= IAT_NdrClientCall2_RVA - (virtualAddress + i + 0x6);
+						byte[] query1	= {(byte)0xff, (byte)0x25, (byte)(addr1), (byte)(addr1>>8), (byte)(addr1>>16), (byte)(addr1>>24)};
+
+						if(matchBytes(query1, data, i)) {
+							addrList1.add(virtualAddress+i);
+						}
+					}
+
+					addrList1	= new ArrayList<>(new TreeSet<>(addrList1));
+
+					//call 0xXXXXXXXX
+					for(int i=0; i<rawSize && (i+5)<=rawSize; i++) {
+						if(data[i]==(byte)(0xe8 & 0xff)) {
+							int addr2	= (((data[i+1] & 0xff) | ((data[i+2] & 0xff) << 8) | ((data[i+3] & 0xff) << 16) | (data[i+4] & 0xff) << 24) + virtualAddress + i + 0x5);
+
+							for(int addr : addrList1) {
+								if(addr==addr2) {
+									addrList2.add(virtualAddress+i);
+								}
+							}
+						}
+					}
+
+					addrList2	= new ArrayList<>(new TreeSet<>(addrList2));
+
+					//lea rcx, [rip + 0xXXXXXXXX]
+					for(int addr : addrList2) {
+						boolean midlStubDescFlag			= false;
+						boolean midlProcFormatStringFlag	= false;
+						int midlStubDescAddr				= 0;
+						int midlProcFormatStringAddr		= 0;
+
+						for(int i=addr-virtualAddress; i>=addr-virtualAddress-0x30; i--) {
+							byte[] query2	= {(byte)0x48, (byte)0x8d, (byte)0x0d};
+
+							if(midlStubDescFlag==false && matchBytes(query2, data, i)) {
+								midlStubDescAddr	= (((data[i+3] & 0xff) | ((data[i+4] & 0xff) << 8) | ((data[i+5] & 0xff) << 16) | (data[i+6] & 0xff) << 24) + virtualAddress + i + 0x7);
+
+								midlStubDescFlag	= true;
+
+								continue;
+							}
+
+							if(midlStubDescFlag==true && midlProcFormatStringFlag==false && matchBytes(query2, data, i)) {
+								midlProcFormatStringAddr	= (((data[i+3] & 0xff) | ((data[i+4] & 0xff) << 8) | ((data[i+5] & 0xff) << 16) | (data[i+6] & 0xff) << 24) + virtualAddress + i + 0x7);
+
+								midlStubDescAddrList.add(midlStubDescAddr);
+								midlProcFormatStringAddrList.add(midlProcFormatStringAddr);
+
+								midlProcFormatStringFlag	= true;
+
+								break;
+							}
+						}
+					}
+				}
+
+				break;
+			}
+		}
+
+		if(midlStubDescAddrList.size()!=0 && midlProcFormatStringAddrList.size()!=0 && midlStubDescAddrList.size()==midlProcFormatStringAddrList.size()) {
+			for(int k=0; k<sectionList.size(); k++) {
+				section	= sectionList.get(k);
+
+				sectionName			= section.getName();
+				strVirtualAddress	= section.getStrVirtualAddress();
+				strVirtualSize		= section.getStrVirtualSize();
+				strRawAddress		= section.getStrRawAddress();
+				strRawSize			= section.getStrRawSize();
+				virtualAddress		= section.getVirtualAddress();
+				virtualSize			= section.getVirtualSize();
+				rawAddress			= section.getRawAddress();
+				rawSize				= section.getRawSize();
+				characteristics 	= section.getCharacteristics();
+				sectionDataItem		= section.getSectionDataItem();
+
+				sectionName = sectionName.replaceAll("\\x00", "");
+
+				if((characteristics&0x40000000)>0 && sectionName.equals(".rdata")) {	// IMAGE_SCN_MEM_READ(0x40000000) and .rdata
+					for(int j=0; j<midlStubDescAddrList.size(); j++) {
+						int midlStubDescAddr			= midlStubDescAddrList.get(j);
+						int midlProcFormatStringAddr	= midlProcFormatStringAddrList.get(j);
+						int pos							= 0;
+						ArrayList<Integer> procedureFormatStringOffsetTable	= new ArrayList<>();
+						ArrayList<Integer> typeFormatStringOffsetTable		= new ArrayList<>();
+
+
+						//SEARCH_CALLBACK_NDR
+						name		= "SEARCH_CALLBACK_NDR (an experimental feature)";
+						raw			= 0;
+						rva			= 0;
+						offset		= 0;
+						size		= 0;
+						value		= "";
+						analysis	= "";
+						notes		= SEARCH_CALLBACK_NDRNotes;
+						beforesize	= 0;
+
+//						WinPE32TreeTableRecord SEARCH_CALLBACK_NDR					= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+						WinPE32TreeTableRecord SEARCH_CALLBACK_NDR					= new WinPE32TreeTableRecord(name, "", "", "", "", "", "", "");
+						TreeItem<WinPE32TreeTableRecord> SEARCH_CALLBACK_NDRItem 	= new TreeItem<>(SEARCH_CALLBACK_NDR);
+//						SEARCH_CALLBACK_NDRItem.setExpanded(true);
+						sectionDataItem.getChildren().add(SEARCH_CALLBACK_NDRItem);
+
+
+						//MidlProcFormatStringAddress
+						name		= "MidlProcFormatStringAddress";
+						raw			= 0;
+						rva			= 0;
+						offset		= 0;
+						size		= 0;
+						value		= "";
+						analysis	= "";
+						analysis	+= "RVA=0x" + String.format("%08X", midlProcFormatStringAddr).toUpperCase();
+						notes		= SEARCH_CALLBACK_NDR_MidlProcFormatStringAddressNotes;
+						beforesize	= 0;
+
+						WinPE32TreeTableRecord MidlProcFormatStringAddress					= new WinPE32TreeTableRecord(name, "", "", "", "", value, analysis, notes);
+						TreeItem<WinPE32TreeTableRecord> MidlProcFormatStringAddressItem 	= new TreeItem<>(MidlProcFormatStringAddress);
+//						MidlProcFormatStringAddressItem.setExpanded(true);
+						SEARCH_CALLBACK_NDRItem.getChildren().add(MidlProcFormatStringAddressItem);
+
+						if(section.addrCheck(midlProcFormatStringAddr, 0x30)) {
+							pos	= midlProcFormatStringAddr - virtualAddress;
+							procedureFormatStringOffsetTable.add(0);
+
+							//MIDL_PROC_FORMAT_STRING
+							makeMidlProcFormatString(MidlProcFormatStringAddressItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos, 1, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, 1);
+						}
+
+
+						//MidlStubDescAddress
+						name		= "MidlStubDescAddress";
+						raw			= 0;
+						rva			= 0;
+						offset		= 0;
+						size		= 0;
+						value		= "";
+						analysis	= "";
+						analysis	+= "RVA=0x" + String.format("%08X", midlStubDescAddr).toUpperCase();
+						notes		= SEARCH_CALLBACK_NDR_MidlStubDescAddressNotes;
+						beforesize	= 0;
+
+						WinPE32TreeTableRecord MidlStubDescAddress						= new WinPE32TreeTableRecord(name, "", "", "", "", value, analysis, notes);
+						TreeItem<WinPE32TreeTableRecord> MidlStubDescAddressItem 		= new TreeItem<>(MidlStubDescAddress);
+//						MidlStubDescAddressItem.setExpanded(true);
+						SEARCH_CALLBACK_NDRItem.getChildren().add(MidlStubDescAddressItem);
+
+						if(section.addrCheck(midlStubDescAddr, 0x30)) {
+							pos	= midlStubDescAddr - virtualAddress;
+
+							//MIDL_STUB_DESC
+							makeMidlStubDesc(MidlStubDescAddressItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos, typeFormatStringOffsetTable, 1);
+						}
+					}
+
+					break;
+				}
+			}
+		}
+	}
+
 	private void searchRpcCallbackNdr64() {	// an experimental feature
 
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//セクション
 		Section section				= null;
 		String sectionName			= "";
 		String strVirtualAddress	= "";
@@ -36545,6 +36812,8 @@ public class ApplicationController implements Initializable {
 								int addr3	= (((data[i+3] & 0xff) | ((data[i+4] & 0xff) << 8) | ((data[i+5] & 0xff) << 16) | (data[i+6] & 0xff) << 24) + virtualAddress + i + 0x7);
 
 								midlStublessProxyInfoAddrList.add(addr3);
+
+								break;
 							}
 						}
 					}
@@ -36576,10 +36845,45 @@ public class ApplicationController implements Initializable {
 
 				if((characteristics&0x40000000)>0 && sectionName.equals(".rdata")) {	// IMAGE_SCN_MEM_READ(0x40000000) and .rdata
 					for(int addr : midlStublessProxyInfoAddrList) {
+
+						//SEARCH_CALLBACK_NDR64
+						name		= "SEARCH_CALLBACK_NDR64 (an experimental feature)";
+						raw			= 0;
+						rva			= 0;
+						offset		= 0;
+						size		= 0;
+						value		= "";
+						analysis	= "";
+						notes		= SEARCH_CALLBACK_NDR64Notes;
+						beforesize	= 0;
+
+						WinPE32TreeTableRecord SEARCH_CALLBACK_NDR64					= new WinPE32TreeTableRecord(name, "", "", "", "", value, analysis, notes);
+						TreeItem<WinPE32TreeTableRecord> SEARCH_CALLBACK_NDR64Item 		= new TreeItem<>(SEARCH_CALLBACK_NDR64);
+//						SEARCH_CALLBACK_NDR64Item.setExpanded(true);
+						sectionDataItem.getChildren().add(SEARCH_CALLBACK_NDR64Item);
+
+
+						//MidlStublessProxyInfoAddress
+						name		= "MidlStublessProxyInfoAddress";
+						raw			= 0;
+						rva			= 0;
+						offset		= 0;
+						size		= 0;
+						value		= "";
+						analysis	= "";
+						analysis	+= "RVA=0x" + String.format("%08X", addr).toUpperCase();
+						notes		= SEARCH_CALLBACK_NDR64_MidlStublessProxyInfoAddressNotes;
+						beforesize	= 0;
+
+						WinPE32TreeTableRecord MidlStublessProxyInfoAddress						= new WinPE32TreeTableRecord(name, "", "", "", "", value, analysis, notes);
+						TreeItem<WinPE32TreeTableRecord> MidlStublessProxyInfoAddressItem 		= new TreeItem<>(MidlStublessProxyInfoAddress);
+//						MidlStublessProxyInfoAddressItem.setExpanded(true);
+						SEARCH_CALLBACK_NDR64Item.getChildren().add(MidlStublessProxyInfoAddressItem);
+
 						if(section.addrCheck(addr, 0x30)) {
 							int pos	= addr - virtualAddress;
 
-							makeMidlStublessProxyInfo(sectionDataItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos, 2, 1, true);
+							makeMidlStublessProxyInfo(MidlStublessProxyInfoAddressItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos, 2, 1, true);
 						}
 					}
 
