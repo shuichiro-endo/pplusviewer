@@ -20,9 +20,11 @@ import java.util.regex.Matcher;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.TreeSet;
 
@@ -19396,7 +19398,7 @@ public class ApplicationController implements Initializable {
 		}
 	}
 
-	private boolean makeMidlProcFormatString(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int dispatchTableCount, ArrayList<Integer> procedureFormatStringOffsetTable, ArrayList<Integer> typeFormatStringOffsetTable, int transferSyntaxFlag) {
+	private void makeMidlProcFormatString(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int dispatchTableCount, ArrayList<Integer> procedureFormatStringOffsetTable, ArrayList<Integer> typeFormatStringOffsetTable, int transferSyntaxFlag) {
 		//開始アドレス取得
 		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
 		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
@@ -19420,9 +19422,8 @@ public class ApplicationController implements Initializable {
 		String notes	= "";
 
 		//保存用
-		int ret					= 0;
-		int sizeCount			= 0;
-		boolean callbackFlag	= false;
+		int ret			= 0;
+		int sizeCount	= 0;
 		ArrayList<Integer> procOffsetTable	= new ArrayList<>(new TreeSet<>(procedureFormatStringOffsetTable));
 
 		if(magicNumber.equals("010B")) {	//PE32
@@ -19502,10 +19503,6 @@ public class ApplicationController implements Initializable {
 				//ProcedureFormatStringを分析する
 				ret	= analyzeProcedureFormatString(Format, data, dataSize, offset, typeFormatStringOffsetTable, transferSyntaxFlag);
 
-				if(Format.getAnalysis().contains("FC_CALLBACK_HANDLE")) {
-					callbackFlag	= true;
-				}
-
 				if(size==BYTE) {
 					//size更新
 					Format.setSize(String.format("%08X", ret).toUpperCase());
@@ -19527,8 +19524,6 @@ public class ApplicationController implements Initializable {
 			//size更新
 			MIDL_PROC_FORMAT_STRING.setSize(String.format("%08X", sizeCount).toUpperCase());
 		}
-
-		return callbackFlag;
 	}
 
 	private int analyzeProcedureFormatString(WinPE32TreeTableRecord Format, byte[]data, int dataSize, int pos, ArrayList<Integer> typeFormatStringOffsetTable, int transferSyntaxFlag) {
@@ -36489,6 +36484,128 @@ public class ApplicationController implements Initializable {
 		return true;
 	}
 
+	private boolean makeMidlProcFormatStringSearchCallback(TreeItem<WinPE32TreeTableRecord> item, int sectionVirtualSize, String sectionVirtualAddress, int sectionSizeOfRawData, String sectionPointerToRawData, int pos, int count, int procedureFormatStringOffset, ArrayList<Integer> typeFormatStringOffsetTable, int transferSyntaxFlag) {
+		//開始アドレス取得
+		int startSectionRawAddr		= getStringToInt(sectionPointerToRawData, false);
+		int startSectionRVA			= getStringToInt(sectionVirtualAddress, false);
+
+		//データ取得用変数
+		int dataSize	= sectionSizeOfRawData;
+		byte[] data		= getBintableBytes(startSectionRawAddr, dataSize);
+
+		//設定用変数
+		String name		= "";
+		int raw			= 0;
+		int rawAddr		= 0;
+		int rva			= 0;
+		int offset		= 0;
+		int beforesize	= 0;
+		int size		= 0;
+		String value	= "";
+		String analysis	= "";
+		int v			= 0;
+		long vl			= 0;
+		String notes	= "";
+
+		//保存用
+		int ret					= 0;
+		int sizeCount			= 0;
+		boolean callbackFlag	= false;
+
+		if(magicNumber.equals("020B")){	//PE32+
+			//MIDL_PROC_FORMAT_STRING
+			name		= "MIDL_PROC_FORMAT_STRING";
+			rawAddr		= startSectionRawAddr + pos;
+			raw			= rawAddr;
+			rva			= startSectionRVA + pos;
+			offset		= pos;
+			size		= 0;
+			value		= "";
+			analysis	= "";
+			notes		= MIDL_PROC_FORMAT_STRINGNotes;
+			beforesize	= 0;
+
+			WinPE32TreeTableRecord MIDL_PROC_FORMAT_STRING				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+			TreeItem<WinPE32TreeTableRecord> MIDL_PROC_FORMAT_STRINGItem 	= new TreeItem<>(MIDL_PROC_FORMAT_STRING);
+//			MIDL_PROC_FORMAT_STRINGItem.setExpanded(true);
+			item.getChildren().add(MIDL_PROC_FORMAT_STRINGItem);
+
+
+			for(int j=0; j<count; j++) {
+				//0xXX	variable MIDL_PROC_FORMAT_STRING
+				name	= "MIDL_PROC_FORMAT_STRING["+j+"]";
+				rawAddr	= startSectionRawAddr + pos + procedureFormatStringOffset;
+				raw		= rawAddr;
+				rva		= startSectionRVA + pos + procedureFormatStringOffset;
+				offset	= pos + procedureFormatStringOffset;
+				size	= BYTE;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				analysis	= "";
+				notes		= MIDL_PROC_FORMAT_STRINGNotes;
+				beforesize	= 0;
+
+				WinPE32TreeTableRecord MIDL_PROC_FORMAT_STRING_1				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> MIDL_PROC_FORMAT_STRING_1Item	= new TreeItem<>(MIDL_PROC_FORMAT_STRING_1);
+//				MIDL_PROC_FORMAT_STRING_1Item.setExpanded(true);
+				MIDL_PROC_FORMAT_STRINGItem.getChildren().add(MIDL_PROC_FORMAT_STRING_1Item);
+
+
+				//0xXX	unsigned char Format[PROC_FORMAT_STRING_SIZE]
+				name	= "ProcFormat["+ procedureFormatStringOffset +"]";
+				rawAddr	+= beforesize;
+				raw		= rawAddr;
+				rva		+= beforesize;
+				offset	+= beforesize;
+				size	= BYTE;
+				value	= "";
+				for(int i=offset+size-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				analysis	= "";
+				analysis	+= "format_string_offset="+procedureFormatStringOffset+"\n";
+				notes		= MIDL_PROC_FORMAT_STRING_FormatNotes;
+
+				WinPE32TreeTableRecord Format				= new WinPE32TreeTableRecord(name, String.format("%08X", raw).toUpperCase(), String.format("%08X", rva).toUpperCase(), String.format("%08X", offset).toUpperCase(), String.format("%08X", size).toUpperCase(), value, analysis, notes);
+				TreeItem<WinPE32TreeTableRecord> FormatItem	= new TreeItem<>(Format);
+//				FormatItem.setExpanded(true);
+				MIDL_PROC_FORMAT_STRING_1Item.getChildren().add(FormatItem);
+
+				MIDL_PROC_FORMAT_STRING_1.setName(MIDL_PROC_FORMAT_STRING_1.getName()+":"+name);
+
+				//ProcedureFormatStringを分析する
+				ret	= analyzeProcedureFormatString(Format, data, dataSize, offset, typeFormatStringOffsetTable, transferSyntaxFlag);
+
+				if(callbackFlag==false && Format.getAnalysis().contains("FC_CALLBACK_HANDLE")) {
+					callbackFlag	= true;
+				}
+
+				//size更新
+				Format.setSize(String.format("%08X", ret).toUpperCase());
+				MIDL_PROC_FORMAT_STRING_1.setSize(String.format("%08X", ret).toUpperCase());
+				sizeCount	+= ret;
+
+				//value更新
+				value	= "";
+				for(int i=offset+ret-1; i>=offset; i--){
+					value	+= String.format("%02X", data[i]).toUpperCase();
+				}
+				Format.setValue(value);
+				MIDL_PROC_FORMAT_STRING_1.setValue(value);
+
+				//offsetを更新
+				procedureFormatStringOffset	+= ret;
+			}
+
+			//size更新
+			MIDL_PROC_FORMAT_STRING.setSize(String.format("%08X", sizeCount).toUpperCase());
+		}
+
+		return callbackFlag;
+	}
+
 	private void searchRpcCallbackNdr() {	// an experimental feature
 
 		//設定用変数
@@ -36520,8 +36637,8 @@ public class ApplicationController implements Initializable {
 		TreeItem<WinPE32TreeTableRecord> sectionDataItem	= null;
 
 		//保存用
-		ArrayList<Integer> midlStubDescAddrList	= new ArrayList<>();
-		ArrayList<Integer> midlProcFormatStringAddrList	= new ArrayList<>();
+		HashMap<Integer, Integer> midlProcFormatStringAddrMap 		= new HashMap<>();
+		HashMap<Integer, Integer> midlProcFormatStringAddrCountMap	= new HashMap<>();
 
 
 		for(int k=0; k<sectionList.size(); k++) {
@@ -36617,8 +36734,12 @@ public class ApplicationController implements Initializable {
 							if(midlStubDescFlag==true && midlProcFormatStringFlag==false && matchBytes(query2, data, i)) {
 								midlProcFormatStringAddr	= (((data[i+3] & 0xff) | ((data[i+4] & 0xff) << 8) | ((data[i+5] & 0xff) << 16) | (data[i+6] & 0xff) << 24) + virtualAddress + i + 0x7);
 
-								midlStubDescAddrList.add(midlStubDescAddr);
-								midlProcFormatStringAddrList.add(midlProcFormatStringAddr);
+								if(midlProcFormatStringAddrMap.containsKey(midlProcFormatStringAddr)) {
+									midlProcFormatStringAddrCountMap.put(midlProcFormatStringAddr, midlProcFormatStringAddrCountMap.get(midlProcFormatStringAddr) + 1);
+								}else {
+									midlProcFormatStringAddrMap.put(midlProcFormatStringAddr, midlStubDescAddr);
+									midlProcFormatStringAddrCountMap.put(midlProcFormatStringAddr, 1);
+								}
 
 								midlProcFormatStringFlag	= true;
 
@@ -36628,8 +36749,12 @@ public class ApplicationController implements Initializable {
 							if(midlStubDescFlag==true && midlProcFormatStringFlag==false && matchBytes(query1, data, i)) {
 								midlProcFormatStringAddr	= (((data[i+3] & 0xff) | ((data[i+4] & 0xff) << 8) | ((data[i+5] & 0xff) << 16) | (data[i+6] & 0xff) << 24) + virtualAddress + i + 0x7);
 
-								midlStubDescAddrList.add(midlStubDescAddr);
-								midlProcFormatStringAddrList.add(midlProcFormatStringAddr);
+								if(midlProcFormatStringAddrMap.containsKey(midlProcFormatStringAddr)) {
+									midlProcFormatStringAddrCountMap.put(midlProcFormatStringAddr, midlProcFormatStringAddrCountMap.get(midlProcFormatStringAddr) + 1);
+								}else {
+									midlProcFormatStringAddrMap.put(midlProcFormatStringAddr, midlStubDescAddr);
+									midlProcFormatStringAddrCountMap.put(midlProcFormatStringAddr, 1);
+								}
 
 								midlProcFormatStringFlag	= true;
 
@@ -36643,7 +36768,7 @@ public class ApplicationController implements Initializable {
 			}
 		}
 
-		if(midlStubDescAddrList.size()!=0 && midlProcFormatStringAddrList.size()!=0 && midlStubDescAddrList.size()==midlProcFormatStringAddrList.size()) {
+		if(!midlProcFormatStringAddrMap.isEmpty()) {
 			for(int k=0; k<sectionList.size(); k++) {
 				section	= sectionList.get(k);
 
@@ -36662,12 +36787,15 @@ public class ApplicationController implements Initializable {
 				sectionName = sectionName.replaceAll("\\x00", "");
 
 				if((characteristics&0x40000000)>0 && sectionName.equals(".rdata")) {	// IMAGE_SCN_MEM_READ(0x40000000) and .rdata
-					for(int j=0; j<midlStubDescAddrList.size(); j++) {
-						int midlStubDescAddr			= midlStubDescAddrList.get(j);
-						int midlProcFormatStringAddr	= midlProcFormatStringAddrList.get(j);
+
+
+					for(HashMap.Entry<Integer, Integer> entry : midlProcFormatStringAddrMap.entrySet()) {
+						int midlProcFormatStringAddr	= entry.getKey();
+						int midlStubDescAddr			= entry.getValue();
+						int count						= midlProcFormatStringAddrCountMap.get(midlProcFormatStringAddr);
 						int pos							= 0;
 						boolean callbackFlag			= false;
-						ArrayList<Integer> procedureFormatStringOffsetTable	= new ArrayList<>();
+						int	procedureFormatStringOffset	= 0;
 						ArrayList<Integer> typeFormatStringOffsetTable		= new ArrayList<>();
 
 
@@ -36707,10 +36835,9 @@ public class ApplicationController implements Initializable {
 
 						if(section.addrCheck(midlProcFormatStringAddr, 0x30)) {
 							pos	= midlProcFormatStringAddr - virtualAddress;
-							procedureFormatStringOffsetTable.add(0);
 
 							//MIDL_PROC_FORMAT_STRING
-							callbackFlag	= makeMidlProcFormatString(MidlProcFormatStringAddressItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos, 1, procedureFormatStringOffsetTable, typeFormatStringOffsetTable, 1);
+							callbackFlag	= makeMidlProcFormatStringSearchCallback(MidlProcFormatStringAddressItem, virtualSize, strVirtualAddress, rawSize, strRawAddress, pos, count, procedureFormatStringOffset, typeFormatStringOffsetTable, 1);
 						}
 
 						if(callbackFlag==true) {
